@@ -1,0 +1,25 @@
+name: Source checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Shell syntax
+        run: sh -n scripts/build.sh scripts/link-mac.sh
+      - name: Python syntax
+        run: python3 -m py_compile scripts/zlib_compress_fw.py
+      - name: Included firmware integrity
+        working-directory: src/itlwm/firmware
+        run: sha256sum -c SHA256SUMS
+      - name: Check referenced source files
+        run: |
+          while IFS= read -r source; do
+            case "$source" in
+              build/gen/FwBinary.cpp) continue ;;
+            esac
+            test -f "$source" || exit 1
+          done < scripts/sources.txt
+# These checks are not a kernel build or a hardware/startup test.
