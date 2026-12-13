@@ -63,8 +63,6 @@ static void dv5_gpio24_set(bool on)
     outl(0x500, use);
     outl(0x504, sel);
     outl(0x50c, on ? (lvl | 0x01000000) : (lvl & ~0x01000000));
-    IOLog("itlwm: dv5 GPIO24 %s use=%08x sel=%08x lvl=%08x\n",
-        on ? "on" : "off", inl(0x500), inl(0x504), inl(0x50c));
 }
 
 extern "C" void dv5_gpio24_restore(void)
@@ -75,7 +73,6 @@ extern "C" void dv5_gpio24_restore(void)
     outl(0x504, dv5_gpio24_sel);
     outl(0x500, dv5_gpio24_use);
     dv5_gpio24_saved = false;
-    IOLog("itlwm: dv5 GPIO24 restored\n");
 }
 #include <linux/types.h>
 #include <linux/kernel.h>
@@ -1887,10 +1884,6 @@ iwn_media_change(struct _ifnet *ifp)
 int ItlIwn::
 iwn_newstate(struct ieee80211com *ic, enum ieee80211_state nstate, int arg)
 {
-#ifdef AIRPORT
-    if (ic->ic_state != nstate)
-        IOLog("AirportSL transition: %d -> %d\n", ic->ic_state, nstate);
-#endif
     XYLog("%s nstate=%d\n", __FUNCTION__, nstate);
     struct _ifnet *ifp = &ic->ic_if;
     struct iwn_softc *sc = (struct iwn_softc *)ifp->if_softc;
@@ -3319,7 +3312,6 @@ iwn_intr(OSObject *object, IOInterruptEventSource* sender, int count)
             tmp ? "enabled" : "disabled");
         // Stop first so rapid RF toggles cannot make init skip a stale running state.
         if (ifp->if_flags & IFF_RUNNING) {
-            IOLog("itlwm: dv5 RF toggle stopping active state\n");
             that->iwn_stop(ifp);
         }
         if (tmp) {

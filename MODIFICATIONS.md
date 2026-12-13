@@ -24,7 +24,7 @@ Modification author: matti157. Driver adaptations developed 2026-12-10 through 2
 - `bundle/info.c` and `bundle/Info.plist`: Snow Leopard kmod/bundle metadata, dependencies and tested PCI match 8086:4237.
 - `scripts/`: standalone compilation and historical Mac link control; only two unmodified firmware payloads are embedded. Build and source-provenance documentation added.
 
-Public preparation removes compile-disabled bisection/association diagnostics and adds explanatory source comments. This does not claim a newly hardware-tested binary or bit-for-bit reproducibility. The release distributes the original hardware-tested executable; its metadata and hash are recorded in the release notes.
+Release 1.0.1 removes direct experimental logging and disables upstream verbose XYLog, including sensitive key diagnostics, while retaining explicit failure IOLog messages. The cleaned source was compiled, linked and hardware-tested on the original laptop. Its metadata and hash are recorded in the release notes. No bit-for-bit reproducibility claim is made.
 
 ## Covered source availability
 
@@ -32,4 +32,4 @@ The adapted Apple-noticed header source is available under its applicable APSL t
 
 https://github.com/matti157/hp-dv5-osx-intel-wifi-airport-with-touch-button
 
-Select tag `v1.0.0` for release source. Retain the individual source notices, `LICENSE`, `licenses/`, and this modification record when redistributing. No claim of relicensing all files under a single blanket license is made.
+Select tag `v1.0.1` for release source. Retain the individual source notices, `LICENSE`, `licenses/`, and this modification record when redistributing. No claim of relicensing all files under a single blanket license is made.
