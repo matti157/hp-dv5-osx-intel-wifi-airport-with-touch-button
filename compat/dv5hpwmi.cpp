@@ -23,12 +23,10 @@ extern "C" void dv5_hp_wmi_init(void)
     OSData *d = a ? OSDynamicCast(OSData, a->getObject(2)) : NULL;
     if (d && d->getLength() >= 4) {
         const UInt8 *b = (const UInt8 *)d->getBytesNoCopy();
-        IOLog("itlwm: dv5 WMID.GWLS 0x%x WAB0-3 %02x %02x %02x %02x\n", r, b[0], b[1], b[2], b[3]);
         wmid->setProperty("dv5-GWLS-WAB", d);
         if (!(b[1] & 0x02))
             dv5_hp_wmi_swls(1);
     } else {
-        IOLog("itlwm: dv5 WMID.GWLS 0x%x\n", r);
     }
     wmid->setProperty("dv5-GWLS-ret", (unsigned long long)r, 32);
     if (res) res->release();
@@ -54,8 +52,6 @@ extern "C" void dv5_hp_wmi_swls(int radio_on)
         OSData *d = a ? OSDynamicCast(OSData, a->getObject(2)) : NULL;
         if (d) wmid->setProperty(radio_on ? "dv5-WAB-dopo-on" : "dv5-WAB-dopo-off", d);
         wmid->setProperty("dv5-SWLS-ret", (unsigned long long)r, 32);
-        IOLog("itlwm: dv5 SWLS(%s) 0x%x radio %s, GWLS 0x%x\n",
-            radio_on ? "0x0101" : "0x0100", r, radio_on ? "on" : "off", r2);
         if (res) res->release();
     }
     if (e) e->release();

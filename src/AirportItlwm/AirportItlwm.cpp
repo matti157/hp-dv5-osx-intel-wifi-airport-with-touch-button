@@ -130,15 +130,12 @@ bool AirportItlwm::configureInterface(IONetworkInterface *netif)
 
 IONetworkInterface *AirportItlwm::createInterface()
 {
-    IOLog("AirportItlwm SL: creating interface workloop=%p\n", getWorkLoop());
     AirportItlwmInterface *netif = new AirportItlwmInterface;
     if (!netif) {
         IOLog("AirportItlwm SL: interface allocation failed\n");
         return NULL;
     }
     bool initialized = netif->init(this);
-    IOLog("AirportItlwm SL: interface init=%d object=%p\n",
-        initialized ? 1 : 0, netif);
     if (!initialized) {
         netif->release();
         return NULL;
@@ -324,12 +321,10 @@ createMediumTables(const IONetworkMedium **primary)
 
 bool AirportItlwm::start(IOService *provider)
 {
-    IOLog("AirportItlwm SL: start phase 0\n");
     int boot_value = 0;
     if (!super::start(provider)) {
         return false;
     }
-    IOLog("AirportItlwm SL: start phase 1\n");
     dv5_hp_wmi_init();
     if (!serviceMatching("AppleSMC")) {
         super::stop(provider);
@@ -345,7 +340,6 @@ bool AirportItlwm::start(IOService *provider)
     pciNub->setIOEnable(true);
     pciNub->setMemoryEnable(true);
     pciNub->configWrite8(0x41, 0);
-    IOLog("AirportItlwm SL: start phase 2\n");
     if (pciNub->requestPowerDomainState(kIOPMPowerOn,
                                         (IOPowerConnection *) getParentEntry(gIOPowerPlane), IOPMLowestState) != IOPMNoErr) {
         super::stop(provider);
@@ -355,7 +349,6 @@ bool AirportItlwm::start(IOService *provider)
         super::stop(pciNub);
         return false;
     }
-    IOLog("AirportItlwm SL: start phase 3\n");
     if (_fWorkloop == NULL) {
         XYLog("No _fWorkloop!!\n");
         super::stop(pciNub);
@@ -379,7 +372,6 @@ bool AirportItlwm::start(IOService *provider)
     }
     fHalService->initWithController(this, _fWorkloop, _fCommandGate);
     fHalService->get80211Controller()->ic_event_handler = eventHandler;
-    IOLog("AirportItlwm SL: start phase 4\n");
     
     if (PE_parse_boot_argn("-novht", &boot_value, sizeof(boot_value)))
         fHalService->get80211Controller()->ic_userflags |= IEEE80211_F_NOVHT;
@@ -392,7 +384,6 @@ bool AirportItlwm::start(IOService *provider)
         releaseAll();
         return false;
     }
-    IOLog("AirportItlwm SL: start phase 5\n");
     fWatchdogWorkLoop = IOWorkLoop::workLoop();
     if (fWatchdogWorkLoop == NULL) {
         XYLog("init watchdog workloop fail\n");
@@ -422,7 +413,6 @@ bool AirportItlwm::start(IOService *provider)
         fHalService->get80211Controller()->ic_flags |= IEEE80211_F_AUTO_JOIN;
     registerService();
     fNetIf->registerService();
-    IOLog("AirportItlwm SL: start complete\n");
     return true;
 
 attachFailed:

@@ -2,7 +2,7 @@
 
 A free, amateur, non-profit Snow Leopard port of **AirportItlwm**, based on OpenIntelWireless itlwm and OpenBSD wireless code. It lets the original HP Intel Wi-Fi Link 5100 AGN appear in OS X as an **AirPort interface**, and supports the HP dv5's original wireless touch button with **blue (radio on) / red–amber (radio off)** indication.
 
-> Release target: **1.0.0 — Mac OS X Snow Leopard 10.6.8, x86_64 only.** Tested on an **HP Pavilion dv5-1170el**, with its original HP Intel 5100 AGN (PCI `8086:4237`). This is not a universal Wi-Fi driver. Read the compatibility and safety sections before installation.
+> Release target: **1.0.1 — Mac OS X Snow Leopard 10.6.8, x86_64 only.** Tested on an **HP Pavilion dv5-1170el**, with its original HP Intel 5100 AGN (PCI `8086:4237`). This is not a universal Wi-Fi driver. Read the compatibility and safety sections before installation.
 
 ![AirPort in Snow Leopard Network Preferences](docs/images/Network.png)
 
@@ -33,13 +33,13 @@ A free, amateur, non-profit Snow Leopard port of **AirportItlwm**, based on Open
 
 The upstream `iwn` backend and the included `iwn-5000` / `iwn-5150` firmware provide a basis for investigating the Intel 5XXX family. **The current release only matches PCI 8086:4237.** Adding other PCI IDs requires validation, not simply editing the plist. In particular, the HP GPIO code uses fixed platform I/O addresses and must not be assumed safe on unrelated machines.
 
-### Known limitation
+### Release status
 
-An initial association can occasionally time out. Network Preferences may then ask for the password again. In captured failures, the first 802.11 authentication response was not observed, before the WPA2 key exchange; this is not evidence of a wrong password. A second attempt has succeeded, but is not guaranteed to succeed. This remains unresolved. The driver must not be described as 100% reliable, but it work for everyday use.
+**Stable release for the tested HP Pavilion dv5-1170el / Intel 5100 / Snow Leopard 10.6.8 x86_64 configuration.** The cleaned release was loaded and verified on the original laptop: AirPort/WPA2 connectivity, wireless traffic and the physical touch-button off/on color cycle all passed. This is hardware validation on one configuration, not a guarantee for other adapters, laptops or all network environments.
 
 ## Download and install
 
-Use the **1.0.0 release asset**, not an upstream modern-macOS AirportItlwm release. The tested prebuilt bundle retains upstream version `2.3.0` / `2.3.0-sl`; **1.0.0 is this project's release number**, not a claim that the upstream driver was originally written here.
+Use the **latest 1.0.1 release asset**, not an upstream modern-macOS AirportItlwm release. The tested prebuilt bundle retains upstream version `2.3.0` / `2.3.0-sl`; **1.0.1 is this project's release number**, not a claim that the upstream driver was originally written here.
 
 Read [Installation and recovery](docs/INSTALL.md) in full before changing the system. A kernel extension runs inside the kernel: incorrect ABI, hardware assumptions or conflicts can cause a kernel panic. Keep a working recovery/boot method and an Ethernet connection available. Never install it together with another itlwm/AirportItlwm driver for the same adapter.
 

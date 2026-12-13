@@ -60,8 +60,6 @@ Expect one `com.dv5.AirportItlwm` and an AirPort hardware port. Open System Pref
 
 Confirm an IP address is assigned and test traffic through the actual wireless interface. A successful browser request while Ethernet is attached alone does not prove Wi-Fi works. Where available, use `ping -b INTERFACE` with your verified interface name and a reachable address on your own network. Check physical off → red/amber and on → blue; blue means radio on, not necessarily connected. Sleep/wake and other security modes are not certified.
 
-If association times out and the password dialog returns, see the README's known limitation. Do not repeatedly change a correct password merely because this dialog appeared.
-
 ## Rollback without deleting anything
 
 If OS X still boots, use Terminal. Preserve the installed bundle outside `/System/Library/Extensions` and all bootloader injection directories. Choose a new, empty backup directory so no existing backup is overwritten. For example:

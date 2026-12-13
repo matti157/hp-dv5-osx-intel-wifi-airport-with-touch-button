@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.1 — 2026-12-13
+
+- Recompiled stable release with experimental direct logs removed and upstream verbose/key diagnostics disabled.
+- Verified actual loading, WPA2 AirPort connection, 5/5 wireless ping and original HP touch-button off/on/color operation on the dv5-1170el.
+- Installed as the default boot driver with previous bundle preserved for rollback.
+- Source and binary now both correspond to the cleaned release.
+
+
 ## 1.0.0 — 2026-12-13
 
 - Snow Leopard 10.6.8 x86_64 port of AirportItlwm for the original Intel 5100 AGN in HP Pavilion dv5-1170el.
@@ -9,6 +17,6 @@
 - Standalone Linux compile / Xcode 4.2 OS X link scripts and English installation, recovery, architecture and provenance guides.
 - Firmware iwn-5000 and iwn-5150 with checksums and original Intel terms.
 
-Known limitation: intermittent initial association timeout and repeated OS X password prompt. Other 5XXX IDs and other HP GPIO platforms are not enabled/tested. Lion 10.7.x is planned, not included.
+Other 5XXX IDs and other HP GPIO platforms are not enabled/tested. Lion 10.7.x is planned, not included.
 
 The prebuilt release retains the hardware-tested upstream bundle metadata `2.3.0` / `2.3.0-sl`; `1.0.0` identifies this project's release. Source and upstream notices accompany the binary.

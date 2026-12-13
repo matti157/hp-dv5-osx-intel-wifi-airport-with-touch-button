@@ -67,4 +67,6 @@ The output is `dist/AirportItlwm.kext`. Nothing has been installed or loaded. Re
 
 ## Release provenance
 
-Release 1.0.0 is intended to distribute the previously hardware-tested bundle, whose executable MD5 is `a13dc1fdefb888b4c7d93c90fe8b2eba`. SHA-256 of the release archive is the preferred download-integrity check. Upstream bundle version `2.3.0` is retained. Removing compile-disabled diagnostic code and adding explanatory comments need not produce a byte-for-byte identical archive; no reproducible-bitwise-build guarantee is made. Do not describe a new rebuild as hardware-tested until it has passed real startup and radio tests.
+Release 1.0.1 is compiled from the cleaned source: experimental startup, association, transition, radio and GPIO register logs are removed, and upstream verbose XYLog is disabled. Explicit IOLog failures remain available. The executable MD5 is `cca06d26e584ecb00be15f9568a6c3c1`; SHA-256 of the release ZIP is the download-integrity check.
+
+All 73 translation units compiled on Linux, the Xcode 4.2 OS X link and kextutil validation succeeded, and the cleaned bundle was actually loaded on the original dv5. AirPort/WPA2 traffic and the owner's touch-button off/on/color test passed. Bundle metadata remains upstream `2.3.0` / `2.3.0-sl`; `1.0.1` is the project release number. No bitwise reproducible-build guarantee is made.

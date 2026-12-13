@@ -110,11 +110,9 @@
 
 #define BUILD_BUG_ON(condition) ((void)sizeof(char[1 - 2*!!(condition)]))
 
-#define XYLog(fmt, x...)\
-do\
-{\
-kprintf("%s: " fmt, "itlwm", ##x);\
-}while(0)
+// Release builds suppress upstream verbose logs, including sensitive key diagnostics.
+// Explicit IOLog failure messages remain available without printing network secrets.
+#define XYLog(...) do { } while (0)
 
 typedef UInt8  u8;
 typedef UInt16 u16;
