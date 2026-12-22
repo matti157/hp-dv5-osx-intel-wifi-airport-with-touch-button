@@ -54,7 +54,9 @@ sh scripts/link-snowleopard.sh
 
 The defaults are the Xcode 4.2 paths under `/Developer`. Override them with `MAC_CC`, `MAC_LD` and `OSX_SDK`.
 
-You can also link on Lion with Xcode 4.6.3. Without a 10.6 SDK, the script falls back to the 10.7 SDK and warns you. Linking on Lion is untested.
+You can also link on Lion with Xcode 4.6.3. Without a 10.6 SDK, the script falls back to the 10.7 SDK and warns you. The 2.0.0 release binary was linked this way. It has not been tried on 10.6.8.
+
+On Lion, `kextutil -n -t` rejects any Snow Leopard build, including the tested 1.0.1: Lion already has some of the functions in `compat/sl106compat.cpp`. Check this build on 10.6.8.
 
 ## Notes
 
@@ -62,5 +64,13 @@ You can also link on Lion with Xcode 4.6.3. Without a 10.6 SDK, the script falls
 - Compile every file with the same defines. See [why](ARCHITECTURE.md#abi-and-lifecycle).
 - A successful build or `kextutil -n -t` does not prove that the driver works on hardware.
 - No bit-for-bit reproducible build is promised.
+
+## Release zip
+
+With both builds in `dist/`, this writes the zip and its `SHA256SUMS` to `build/release/`:
+
+```bash
+sh scripts/package.sh
+```
 
 Next: [install](INSTALL.md).

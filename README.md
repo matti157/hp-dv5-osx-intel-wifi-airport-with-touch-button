@@ -10,26 +10,23 @@ Tested hardware: HP Pavilion dv5-1170el with its original Intel 5100 AGN (PCI `8
 
 | System | Build folder | Status of 2.0.0 |
 | --- | --- | --- |
-| Mac OS X Snow Leopard 10.6.8 | `dist/SnowLeopard-10.6.8/` | 🧪 Not retested. It is the tested 1.0.1 code with new names. |
-| OS X Lion 10.7.5 | `dist/Lion-10.7.5/` | 🧪 Not retested. The same code was tested before the rename. |
+| Mac OS X Snow Leopard 10.6.8 | `dist/SnowLeopard-10.6.8/` | 🧪 Not retested. Apart from the new names and the link step, it is the tested 1.0.1 code. |
+| OS X Lion 10.7.5 | `dist/Lion-10.7.5/` | ✅ Tested: loads at boot, joins WPA2 on 5 GHz and reconnects after a restart. |
 
-The `dist/` folders appear when you build.
+The `dist/` folders are in the release zip. A source checkout gets them when you build.
 
 ## Install
 
-No 2.0.0 binary is published yet. ⚠️ Read [before you start](docs/INSTALL.md#before-you-start) first.
+⚠️ Read [before you start](docs/INSTALL.md#before-you-start) first.
 
-1. Get the source:
-   ```bash
-   git clone https://github.com/matti157/hp-dv5-osx-intel-wifi-airport-with-touch-button.git
-   cd hp-dv5-osx-intel-wifi-airport-with-touch-button
-   ```
-2. [Build the kext](docs/BUILD.md) for your system.
-3. On the Mac, run the installer. It picks the build that matches your system:
+1. Download `WiFiHpDV5Intel5XXXWithButton-2.0.0.zip` from the [2.0.0 release](https://github.com/matti157/hp-dv5-osx-intel-wifi-airport-with-touch-button/releases/tag/v2.0.0) and unzip it.
+2. On the Mac, open Terminal in the unzipped folder and run the installer. It picks the build that matches your system:
    ```bash
    sh scripts/install.sh
    ```
-4. Restart, then pick your network from the AirPort (Wi-Fi) menu.
+3. Restart, then pick your network from the AirPort (Wi-Fi) menu.
+
+You can also [build the kext from source](docs/BUILD.md) and then run the same installer.
 
 ## Go back
 
@@ -62,7 +59,7 @@ Restart. To restore an earlier driver, see [rollback](docs/INSTALL.md#rollback).
 | Network Preferences, menu bar, System Profiler | 10.6.8 |
 | 5 GHz, reconnection after restart | 10.7.5 |
 
-"Tested" refers to the code before the 2.0.0 rename.
+On Lion, 2.0.0 itself was tested for loading at boot, WPA2, traffic, 5 GHz and reconnection. All other results refer to the code before the 2.0.0 rename.
 
 Known limits:
 

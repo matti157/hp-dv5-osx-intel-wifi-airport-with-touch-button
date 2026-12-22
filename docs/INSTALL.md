@@ -36,11 +36,11 @@ It asks for no confirmation, only for your sudo password. It:
 4. moves every kext in `/System/Library/Extensions` that matches this card into that folder;
 5. installs the new kext and rebuilds the caches.
 
-The script has passed a syntax check but has not yet been run on a Mac.
+The script has been run on 10.7.5. It has not been run on 10.6.8.
 
 ## Manual install
 
-Move any conflicting driver out of the extension folders first. ⚠️ Use the build for your system: the Snow Leopard kext's version requirements do not block it on Lion. Then:
+Move any conflicting driver out of the extension folders first. ⚠️ Use the build for your system. On Lion, `kextutil` rejects the Snow Leopard kext because some symbols are defined twice. Then:
 
 ```bash
 sudo cp -R WiFiHpDV5Intel5XXXWithButton.kext /System/Library/Extensions/
