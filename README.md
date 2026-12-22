@@ -11,7 +11,7 @@ Tested hardware: HP Pavilion dv5-1170el with its original Intel 5100 AGN (PCI `8
 | System | Build folder | Status of 2.0.0 |
 | --- | --- | --- |
 | Mac OS X Snow Leopard 10.6.8 | `dist/SnowLeopard-10.6.8/` | 🧪 Not retested. Apart from the new names and the link step, it is the tested 1.0.1 code. |
-| OS X Lion 10.7.5 | `dist/Lion-10.7.5/` | ✅ Tested: loads at boot, joins WPA2 on 5 GHz and reconnects after a restart. |
+| OS X Lion 10.7.5 | `dist/Lion-10.7.5/` | ✅ Tested: WPA2 on 5 GHz, reconnection after a restart, touch button and light. |
 
 The `dist/` folders are in the release zip. A source checkout gets them when you build.
 
@@ -59,7 +59,7 @@ Restart. To restore an earlier driver, see [rollback](docs/INSTALL.md#rollback).
 | Network Preferences, menu bar, System Profiler | 10.6.8 |
 | 5 GHz, reconnection after restart | 10.7.5 |
 
-On Lion, 2.0.0 itself was tested for loading at boot, WPA2, traffic, 5 GHz and reconnection. All other results refer to the code before the 2.0.0 rename.
+All results for 10.7.5 were confirmed with 2.0.0. Results for 10.6.8 refer to the code before the rename.
 
 Known limits:
 
