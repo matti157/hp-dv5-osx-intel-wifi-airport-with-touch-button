@@ -1,34 +1,46 @@
-# Porting notes — OS X Lion 10.7.5 (IO80211Family 420.3)
+# Lion porting notes
 
-The Lion build shares the source tree with Snow Leopard. Differences are selected by `DV5_LION` and by the include path `compat/apple80211-lion/`; `compat/lion_prefix.h` supplies includes missing from Apple's 10.7 headers. Build: `scripts/build-lion.sh` (see [BUILD](BUILD.md)).
+For developers. The Lion build targets IO80211Family 420.3 (10.7.5, x86_64). It uses the headers in `compat/apple80211-lion/`, the includes in `compat/lion_prefix.h` and the `DV5_LION` define. Test status is in the [README](../README.md#compatibility).
 
-## Test status
+The layouts below were read from the installed Lion kext. No Apple Lion header was used.
 
-Hardware-tested on the HP dv5-1170el with the code **before the rename to 2.0.0**: WPA2 on 5 GHz, scanning, DHCP and traffic (about 41 Mbit/s down, 20 up on the LAN), loading at boot, touch button and LED, reconnection after restart. Not tested: sleep/wake, unloading. The renamed binary has not been retested.
+## Classes
 
-## ABI facts read from the installed Lion kext
+| Class | vtable slots | Object size |
+| --- | --- | --- |
+| IO80211Controller | 434 (394 from IOEthernetController; new 394–417, reserved 418–433) | 352 |
+| IO80211Interface | 360 (340 from IOEthernetInterface) | 552 |
 
-- IO80211Controller: 434 vtable slots (394 from IOEthernetController), object size 352. New slots 394-417, reserved 418-433. `apple80211Request` (slot 400) is pure.
-- Compared with 10.6: added `bpfOutputPacket`, `apple80211VirtualRequest`, `useAppleRSNSupplicant(VirtualInterface*)` and virtual-interface methods; `apple80211_ioctl{,_get,_set}` take `IO80211VirtualInterface*`; `outputRaw80211Packet` and `attachInterfaceWithMacAddress` are gone.
-- IO80211Interface: 360 slots (340 from IOEthernetInterface), size 552; `output80211Packet` is gone, `setLinkState(IO80211LinkState, unsigned int)`.
-- ioctl numbering 1..114. Buffer lengths of the implemented requests match the structures (static assertions in `AirportSTAIOCTL.cpp`). The supported-channel list has 128 entries.
-- Scan results are pulled through `apple80211Request(11)`; IE length and pointer are at `0x86` / `0x88`, as in 320.1.
+Changes from 10.6:
 
-## Scan-multiple request (86)
+- `apple80211Request` (slot 400) is pure virtual.
+- Added: `bpfOutputPacket`, `apple80211VirtualRequest`, `useAppleRSNSupplicant(IO80211VirtualInterface*)` and virtual-interface methods.
+- `apple80211_ioctl`, `_get` and `_set` take an `IO80211VirtualInterface*`.
+- Removed: `outputRaw80211Packet`, `attachInterfaceWithMacAddress`, `output80211Packet`.
+- `setLinkState` takes `(IO80211LinkState, unsigned int)`.
 
-`apple80211_scan_multiple_data` is 2312 bytes: ssid_count 8, ssids[16] 12, bssid_count 652, bssids[16] 656, scan_type 752, num_channels 768, channels[128] 772. It is only forwarded to the driver if capability bit 22 is set.
+The virtual-interface methods of this driver return unsupported or false.
 
-## Other changes
+## Requests
 
-`apple80211VirtualRequest` and the virtual-interface `useAppleRSNSupplicant` return unsupported/false. `static inline` variables in `_if_ether.h` are `static`. `compat/sl106compat.cpp` is not linked: Lion exports those symbols and linking them makes kxld fail with duplicate symbols. The `iwn` interrupt source is disabled and removed on detach, and the scan timer is stopped first.
+- ioctl numbers run from 1 to 114. Static assertions in `AirportSTAIOCTL.cpp` check the buffer sizes.
+- The supported-channel list has 128 entries.
+- Scan results are read with `apple80211Request(11)`; IE offsets are the same as on 10.6.
+- Scan-multiple (86) is sent only if capability bit 22 is set. Its structure is 2312 bytes: `ssid_count` 8, `ssids[16]` 12, `bssid_count` 652, `bssids[16]` 656, `scan_type` 752, `num_channels` 768, `channels[128]` 772.
 
-## Checks without loading
+## Other differences
 
-`kextutil -n -t`, a full kxld link (`kextutil -n -s <dir> -a <id>@<address>`), which catches duplicate symbols that compile and link do not, `kextlibs -undef-symbols`, and a comparison of vtable slot counts and object sizes with the system's classes.
+- `static inline` variables in `_if_ether.h` are plain `static`.
+- `compat/sl106compat.cpp` is not linked. Lion exports the same symbols, and kxld rejects the duplicates.
+- On detach, the scan timer is stopped and the `iwn` interrupt source is removed.
 
-## Known limits
+## Checking a change without loading it
 
-- SCANCACHE_CLEAR (90) has no dispatch case; ROAM_THRESH (80) and virtual interfaces are not implemented (no AirDrop/P2P). Scan-multiple sends no directed probe, so hidden networks are not searched.
-- Hot unload is untested.
-- `apple80211_assoc_data` is 384 bytes on Lion and 388 here: `ad_flags`, never read by the driver, is misplaced.
-- Message codes, capability bits and enum values are assumed unchanged from 10.6, except link states.
+Run `kextutil -n -t`, then a full link with `kextutil -n -s <dir> -a <id>@<address>`. The second finds duplicate symbols that compiling misses. Also run `kextlibs -undef-symbols`, and compare vtable slot counts and object sizes with the system classes.
+
+## Open points
+
+- `SCANCACHE_CLEAR` (90) has no dispatch case. `ROAM_THRESH` (80) and virtual interfaces are not implemented.
+- Scan-multiple sends no directed probe.
+- `apple80211_assoc_data` is 384 bytes on Lion and 388 here. Only `ad_flags`, which the driver never reads, is misplaced.
+- Message codes, capability bits and enum values are assumed to match 10.6, except link states.

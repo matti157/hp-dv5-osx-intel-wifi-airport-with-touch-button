@@ -1,30 +1,40 @@
-# Architecture and port notes
+# Architecture
 
 ## Layers
 
-1. `src/WiFiHpDV5Intel5XXXWithButton/`: the OS X AirPort controller, interface and station request dispatcher. OS X submits scan, radio and association requests using the historical Apple80211 structures.
-2. `compat/apple80211-sl/`, `compat/apple80211-lion/` and the shared `compat/apple80211/`: IO80211 declarations, chosen with `-I` by the build scripts. Lion-only code is selected by `DV5_LION`; see [Lion porting notes](PORTING-LION.md). The tested IO80211Family 320.1 x86_64 controller size is `0x158`, interface size `0x210`. Headers for modern macOS are not binary-compatible substitutes.
-3. `src/itl80211/`: upstream net80211, mbuf/task compatibility and cryptography. The backend performs WPA2 Personal authentication; OS X recognizes the network port as AirPort.
-4. `src/itlwm/hal_iwn/`: Intel 5100 hardware/firmware operations, RF kill and the HP panel GPIO adaptation. Other upstream HAL code is retained because the shared controller's build still references it; it does not expand the supplied plist's hardware match list.
-5. `compat/sl106compat.cpp`: substitutions for kernel APIs not exported on Snow Leopard (not linked on Lion, which exports them).
-6. `compat/dv5hpwmi.cpp`: HP software WLAN state inspection/restoration through WMI, separate from panel color.
+| Path | Role |
+| --- | --- |
+| `src/WiFiHpDV5Intel5XXXWithButton/` | AirPort controller, interface and request handling |
+| `compat/apple80211-sl/`, `compat/apple80211-lion/`, `compat/apple80211/` | IO80211 declarations for each system, and shared ones |
+| `src/itl80211/` | net80211, mbuf and task support, cryptography |
+| `src/itlwm/hal_iwn/` | Intel 5100 hardware, firmware, RF-kill and the panel light |
+| `compat/sl106compat.cpp` | kernel functions missing on Snow Leopard; not linked on Lion |
+| `compat/dv5hpwmi.cpp` | HP WLAN software state through WMI |
 
-## Important ABI and lifecycle changes
+The other Intel backends (`hal_iwm`, `hal_iwx`) are still compiled because the controller refers to them. They do not add supported cards.
 
-- The complete driver is compiled with `AIRPORT`. That macro changes common node layouts; mixed objects can corrupt kernel memory.
-- Snow Leopard scan-result IE length and pointer are at offsets `0x86` and `0x88`. Correct offsets are required to report WPA2 rather than misclassify the scan result.
-- Snow Leopard reports WPA2 Personal as upper authentication value `8`; modern enum assumptions must not be substituted.
-- Power-management callbacks can arrive while startup is incomplete. Timer initialization precedes interface publication and callbacks guard uninitialized resources. Earlier experimental failures panicked on a null watchdog, not because Intel 5100 lacked firmware.
-- The driver clears volatile selection and derived key state on explicit disconnect/radio off. OS X's preferred networks and Keychain remain OS X's responsibility; forgetting a network is not a driver-managed Keychain operation.
+The build scripts choose the headers with `-I`. Lion-only code is under `DV5_LION`.
 
-## Touch-button path
+## ABI and lifecycle
 
-The tested HP embedded-controller event toggles firmware radio-disable state. `ItlIwn::iwn_intr` observes `IWN_INT_RF_TOGGLED` and `IWN_GP_CNTRL_RFKILL`. The HP GPIO24 output follows physical RF enable. The original three GPIO register values are saved for restoration. Normal updates preserve unrelated bits.
+- Snow Leopard uses IO80211Family 320.1: controller size `0x158`, interface size `0x210`. Lion uses 420.3; see [porting notes](PORTING-LION.md). Headers for modern macOS do not fit either one.
+- The whole driver is compiled with `AIRPORT`. It changes shared node layouts, so mixing objects built with and without it can corrupt kernel memory.
+- In scan results, the IE length is at `0x86` and the pointer at `0x88`. Wrong offsets hide WPA2.
+- Snow Leopard reports WPA2 Personal as upper authentication value `8`.
+- Power callbacks can arrive during startup, so timers are created before the interface is published.
+- Disconnecting or turning the radio off clears the selected network and derived key. OS X keeps its own preferred networks and Keychain entries.
+- WPA2 Personal authentication happens in the driver.
 
-When RF changes, the old running state is stopped before scheduling reinitialization, preventing quick touches from losing the final on state. This does not promise an immediate network association: the OS still has to request a network, and the AP has to respond.
+## Touch button
 
-The fixed GPIO I/O base is platform-specific. No portable EC/ACPI discovery mechanism, generic HP product gating or guarantee for other laptops is implemented. Adding other Intel 5XXX matches without separating or validating platform GPIO writes is unsafe.
+The button is not a keyboard key, and its light is not the Intel card's activity LED.
 
-## Validation boundaries
+1. The HP embedded controller toggles the hardware radio switch.
+2. The card raises an `RF_TOGGLED` interrupt. `ItlIwn::iwn_intr` reads the RF-kill bit in `GP_CNTRL`.
+3. The driver drives the light through GPIO24, set as an output, at I/O ports `0x500`, `0x504` and `0x50c`. It changes only bit 24 and restores the saved registers on stop.
 
-The original release binary was tested on the named HP laptop, including boot, AirPort recognition, WPA2/DHCP/traffic and physical radio toggles. The public source cleanup removes compile-disabled diagnostic and bisection code and adds explanatory comments. A fresh source build is not automatically a new hardware-verified release. Static linkage validation cannot prove runtime correctness. Release 1.0.1 additionally removes direct experimental logs and suppresses upstream verbose XYLog, including sensitive key diagnostics; explicit failure IOLog messages remain. The cleaned release passed the owner's physical touch-button test and wireless WPA2/traffic validation on the named laptop.
+Quick touches caused a race: the driver could restart while the old interface still looked running, and then skip the last "radio on". It now stops the old state before it schedules the restart. The network may take a moment to reconnect.
+
+Separately, the HP WMI call `GWLS` reads the WLAN software state, and `SWLS(0x0101)` can re-enable it. These calls do not control the light. The driver uses no `GBBS/NQLB` calls, SMI tricks or Intel LED register `0x94` for the color.
+
+⚠️ The GPIO number, base address and wiring belong to this platform. There is no model check and no discovery. On another laptop, verify them before loading the driver, even if the button looks the same. The same applies before adding other PCI IDs.
