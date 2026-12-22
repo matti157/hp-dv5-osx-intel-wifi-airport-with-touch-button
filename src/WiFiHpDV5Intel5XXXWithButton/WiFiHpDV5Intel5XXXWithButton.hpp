@@ -27,7 +27,7 @@
 #include "ItlIwm.hpp"
 #include "ItlIwx.hpp"
 #include "ItlIwn.hpp"
-#include "AirportItlwmInterface.hpp"
+#include "WiFiHpDV5Intel5XXXWithButtonInterface.hpp"
 
 
 enum
@@ -39,8 +39,8 @@ enum
 
 #define kWatchDogTimerPeriod 1000
 
-class AirportItlwm : public IO80211Controller {
-    OSDeclareDefaultStructors(AirportItlwm)
+class WiFiHpDV5Intel5XXXWithButton : public IO80211Controller {
+    OSDeclareDefaultStructors(WiFiHpDV5Intel5XXXWithButton)
 #define IOCTL(REQ_TYPE, REQ, DATA_TYPE) \
 if (REQ_TYPE == SIOCGA80211) { \
 ret = get##REQ(interface, (struct DATA_TYPE* )data); \
@@ -114,11 +114,19 @@ public:
                                  UInt32 dlt) override;
     virtual SInt32 apple80211Request(unsigned int request_type, int request_number,
                              IO80211Interface* interface, void* data) override;
+#ifdef DV5_LION
+    virtual SInt32 apple80211VirtualRequest(unsigned int request_type, int request_number,
+                             IO80211VirtualInterface* interface, void* data) override;
+#endif
     //scan
     static void fakeScanDone(OSObject *owner, IOTimerEventSource *sender);
     //authentication
     virtual bool useAppleRSNSupplicant(IO80211Interface *interface) override;
+#ifdef DV5_LION
+    virtual bool useAppleRSNSupplicant(IO80211VirtualInterface *interface) override;
+#else
     virtual int outputRaw80211Packet(IO80211Interface *interface, mbuf_t m) override;
+#endif
     virtual SInt32 stopDMA() override;
     virtual UInt32 hardwareOutputQueueDepth(IO80211Interface* interface) override;
     virtual SInt32 performCountryCodeOperation(IO80211Interface* interface, IO80211CountryCodeOp op) override;
@@ -135,6 +143,10 @@ public:
     FUNC_IOCTL_GET(RATE, apple80211_rate_data)
     FUNC_IOCTL(BSSID, apple80211_bssid_data)
     FUNC_IOCTL_SET(SCAN_REQ, apple80211_scan_data)
+#ifdef DV5_LION
+    FUNC_IOCTL_SET(SCAN_REQ_MULTIPLE, apple80211_scan_multiple_data)
+    IOReturn startScan(uint32_t scan_type);
+#endif
     FUNC_IOCTL_GET(SCAN_RESULT, apple80211_scan_result*)
     FUNC_IOCTL_GET(CARD_CAPABILITIES, apple80211_capability_data)
     FUNC_IOCTL_GET(STATE, apple80211_state_data)
@@ -186,7 +198,7 @@ public:
     IOTimerEventSource *watchdogTimer;
     IOPCIDevice *pciNub;
     IONetworkStats *fpNetStats;
-    AirportItlwmInterface *fNetIf;
+    WiFiHpDV5Intel5XXXWithButtonInterface *fNetIf;
     IOWorkLoop *fWatchdogWorkLoop;
     ItlHalService *fHalService;
     

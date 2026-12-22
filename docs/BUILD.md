@@ -1,6 +1,23 @@
 # Building from source
 
-## 1. Understand the build environment
+One source tree, two builds:
+
+| System | Where it is built | Output |
+| --- | --- | --- |
+| OS X Lion 10.7.5 | entirely on a Mac, Xcode 4.6.3 (SDK 10.7) | `dist/Lion-10.7.5/` |
+| Mac OS X 10.6.8 | compiled on Linux, linked on OS X | `dist/SnowLeopard-10.6.8/` |
+
+## Lion 10.7.5
+
+On a Mac with Xcode 4.6.3 and its command line tools selected (`xcode-select`), in a copy of this repository:
+
+```bash
+sh scripts/build-lion.sh
+```
+
+It verifies the firmware checksums, compiles with `-DDV5_LION` and links `dist/Lion-10.7.5/WiFiHpDV5Intel5XXXWithButton.kext`. Nothing is installed. The remaining sections describe the Snow Leopard build.
+
+## 1. Understand the Snow Leopard build environment
 
 This is a historical OS X kernel-extension build, not a modern `xcodebuild` project. The tested workflow uses two machines:
 
@@ -41,7 +58,7 @@ Set `CLANG` to the actual compiler binary from your LLVM installation. The follo
 
 ```bash
 export CLANG="$HOME/tools/LLVM-23.1.7-Linux-X64/bin/clang"
-sh scripts/build.sh
+sh scripts/build-snowleopard.sh
 ```
 
 If your kernel SDK is elsewhere, also set `KERNEL_SDK` to its root directory, not its Headers subdirectory. Output goes into `build/`. The script checks the two firmware hashes, generates the compressed firmware table and compiles **73 source files**. The `AIRPORT` definition is used for the entire stack, not only the controller: it changes layouts in common net80211 structures. Compiling part of the stack without it can cause a kernel panic.
@@ -58,15 +75,13 @@ Install the entitled Xcode 4.2 tools and 10.6 SDK first. Open Terminal on OS X a
 
 ```bash
 cd "$HOME/hp-dv5-osx-intel-wifi-airport-with-touch-button"
-sh scripts/link-mac.sh
+sh scripts/link-snowleopard.sh
 ```
 
-Defaults are `/Developer/usr/bin/clang`, `/Developer/usr/bin/ld` and `/Developer/SDKs/MacOSX10.6.sdk`. If yours differ, set `MAC_CC`, `MAC_LD` and `OSX_SDK` to the actual paths. The script refuses to overwrite an existing `dist/AirportItlwm.kext`; move the old output aside before a deliberate rebuild.
+Defaults are `/Developer/usr/bin/clang`, `/Developer/usr/bin/ld` and `/Developer/SDKs/MacOSX10.6.sdk`. If yours differ, set `MAC_CC`, `MAC_LD` and `OSX_SDK` to the actual paths. The same script can be run on Lion with Xcode 4.6.3: point `OSX_SDK` to a 10.6 SDK if you have one, otherwise it falls back to the 10.7 SDK with a warning. That Lion-hosted link is **untested**. The script refuses to overwrite an existing `dist/SnowLeopard-10.6.8/WiFiHpDV5Intel5XXXWithButton.kext`; move the old output aside before a deliberate rebuild.
 
-The output is `dist/AirportItlwm.kext`. Nothing has been installed or loaded. Read [installation and recovery](INSTALL.md) next. `kextutil -n -t` checks dependencies/linkage, not successful startup, radio operation or absence of runtime panics.
+The output is `dist/SnowLeopard-10.6.8/WiFiHpDV5Intel5XXXWithButton.kext`. Nothing has been installed or loaded. Read [installation and recovery](INSTALL.md) next. `kextutil -n -t` checks dependencies/linkage, not successful startup, radio operation or absence of runtime panics.
 
 ## Release provenance
 
-Release 1.0.1 is compiled from the cleaned source: experimental startup, association, transition, radio and GPIO register logs are removed, and upstream verbose XYLog is disabled. Explicit IOLog failures remain available. The executable MD5 is `cca06d26e584ecb00be15f9568a6c3c1`; SHA-256 of the release ZIP is the download-integrity check.
-
-All 73 translation units compiled on Linux, the Xcode 4.2 OS X link and kextutil validation succeeded, and the cleaned bundle was actually loaded on the original dv5. AirPort/WPA2 traffic and the owner's touch-button off/on/color test passed. Bundle metadata remains upstream `2.3.0` / `2.3.0-sl`; `1.0.1` is the project release number. No bitwise reproducible-build guarantee is made.
+Release 2.0.0 Snow Leopard objects were compared with a rebuild of the 1.0.1 source using the same compiler: the differences come from the new names. This is a static comparison, not a hardware test. Release 1.0.1 (bundle `2.3.0` / `2.3.0-sl`) was linked, loaded and tested on the dv5. The compiled-in upstream version strings remain `2.3.0-sl` and `2.3.0-lion`. No bitwise reproducible-build guarantee is made.

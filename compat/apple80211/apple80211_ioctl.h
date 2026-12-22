@@ -71,6 +71,10 @@ struct apple80211req
 
 #define APPLE80211_IOC_SCAN_RESULT				11	// req_type
 
+#ifdef DV5_LION
+#define APPLE80211_IOC_SCAN_REQ_MULTIPLE		86	// req_type (Lion)
+#endif
+
 #define APPLE80211_IOC_CARD_CAPABILITIES		12	// req_type
 
 #define APPLE80211_IOC_STATE					13	// req_type (apple80211_state)
@@ -289,7 +293,11 @@ struct apple80211_sup_channel_data
 {
 	u_int32_t					version;
 	u_int32_t					num_channels;
+#ifdef DV5_LION
+	struct apple80211_channel	supported_channels[128];	// Lion 420.3 copies 1544 bytes
+#else
 	struct apple80211_channel	supported_channels[APPLE80211_MAX_CHANNELS];
+#endif
 };
 
 struct apple80211_locale_data
@@ -312,6 +320,34 @@ struct apple80211_scan_data
 	u_int32_t					num_channels;						// 0 if not passing in channels
 	struct apple80211_channel	channels[APPLE80211_MAX_CHANNELS];	// channel list
 };
+
+#ifdef DV5_LION
+/*
+ * Lion 10.7.5 (IO80211Family 420.3) multiple-network scan request. Layout read from
+ * setScanRequestMultiple/startScanMultiple/fastScanMultiple: 2312 bytes, 16 SSIDs, 16 BSSIDs,
+ * 128 channels. It differs from the headers of later macOS releases.
+ */
+#define APPLE80211_SCAN_MULTIPLE_MAX_SSIDS		16
+#define APPLE80211_SCAN_MULTIPLE_MAX_BSSIDS		16
+#define APPLE80211_SCAN_MULTIPLE_MAX_CHANNELS	128
+
+struct apple80211_scan_multiple_data
+{
+	u_int32_t					version;
+	u_int32_t					ap_mode;
+	u_int32_t					ssid_count;
+	struct apple80211_ssid_data	ssids[APPLE80211_SCAN_MULTIPLE_MAX_SSIDS];
+	u_int32_t					bssid_count;
+	struct ether_addr			bssids[APPLE80211_SCAN_MULTIPLE_MAX_BSSIDS];
+	u_int32_t					scan_type;
+	u_int32_t					phy_mode;
+	u_int32_t					dwell_time;
+	u_int32_t					rest_time;
+	u_int32_t					num_channels;
+	struct apple80211_channel	channels[APPLE80211_SCAN_MULTIPLE_MAX_CHANNELS];
+	u_int16_t					unk;
+};
+#endif
 
 struct apple80211_apmode_data
 {

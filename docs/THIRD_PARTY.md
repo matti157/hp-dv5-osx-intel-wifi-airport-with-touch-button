@@ -2,8 +2,8 @@
 
 ## Source provenance
 
-- OpenIntelWireless itlwm: https://github.com/OpenIntelWireless/itlwm — base commit `4ac4c79bc7e34f8764038fc382630a29eb46213d`. The root upstream LICENSE is GPLv2. Several source files retain their own GPLv2-or-later, BSD or ISC notices. Do not replace those notices with a new blanket MIT license.
-- Voodoo80211 Snow Leopard IO80211 headers: https://github.com/mercurysquad/Voodoo80211 — base commit `1c21ee558d25f56e273064b1b6fa881fc2517d0e`. The project BSD notice is preserved in `licenses/Voodoo80211.txt`; some header files separately carry **Apple Public Source License 1.1** notices. These headers were adapted for IO80211Family 320.1 x86_64 layouts. Their license is not automatically replaced by the repository root GPL license.
+- OpenIntelWireless itlwm: https://github.com/OpenIntelWireless/itlwm — base commit `4ac4c79bc7e34f8764038fc382630a29eb46213d`. The root upstream LICENSE is GPLv2. The `WiFiHpDV5Intel5XXXWithButton` sources derive from the IO80211 (AirPort) front end of itlwm 2.3.0. Several source files retain their own GPLv2-or-later, BSD or ISC notices. Do not replace those notices with a new blanket MIT license.
+- Voodoo80211 Snow Leopard IO80211 headers: https://github.com/mercurysquad/Voodoo80211 — base commit `1c21ee558d25f56e273064b1b6fa881fc2517d0e`. The project BSD notice is preserved in `licenses/Voodoo80211.txt`; some header files separately carry **Apple Public Source License 1.1** notices. These headers were adapted for IO80211Family 320.1 (`compat/apple80211-sl/`) and 420.3 (`compat/apple80211-lion/`) x86_64 layouts. Their license is not automatically replaced by the repository root GPL license.
 - MacKernelSDK: https://github.com/acidanthera/MacKernelSDK — tested commit `3f750085caa17ec3a7880f11c11bf4f48cd6a164`. Download separately; not vendored here.
 - Apple SDK/Xcode and Apple system kexts: not distributed. Users supply their own entitled official developer tools and operating system.
 

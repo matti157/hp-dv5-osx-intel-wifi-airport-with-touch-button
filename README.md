@@ -1,8 +1,8 @@
 # HP DV5 OSX Kext for integrated Intel WiFi 5XXX and integrated WiFi touch button
 
-A free, amateur, non-profit Snow Leopard port of **AirportItlwm**, based on OpenIntelWireless itlwm and OpenBSD wireless code. It lets the original HP Intel Wi-Fi Link 5100 AGN appear in OS X as an **AirPort interface**, and supports the HP dv5's original wireless touch button with **blue (radio on) / red–amber (radio off)** indication.
+A free, amateur, non-profit kext, **WiFiHpDV5Intel5XXXWithButton**, for Mac OS X Snow Leopard and Lion. It is derived from the IO80211 (AirPort) front end of OpenIntelWireless itlwm 2.3.0 and OpenBSD wireless code. It lets the original HP Intel Wi-Fi Link 5100 AGN appear in OS X as an **AirPort interface**, and supports the HP dv5's original wireless touch button with **blue (radio on) / red–amber (radio off)** indication.
 
-> Release target: **1.0.1 — Mac OS X Snow Leopard 10.6.8, x86_64 only.** Tested on an **HP Pavilion dv5-1170el**, with its original HP Intel 5100 AGN (PCI `8086:4237`). This is not a universal Wi-Fi driver. Read the compatibility and safety sections before installation.
+> Release **2.0.0**, x86_64 only: **Mac OS X 10.6.8** and **OS X 10.7.5**, one source tree, one build per system. Hardware: **HP Pavilion dv5-1170el** with its original HP Intel 5100 AGN (PCI `8086:4237`). This is not a universal Wi-Fi driver. Read the compatibility and safety sections before installation.
 
 ![AirPort in Snow Leopard Network Preferences](docs/images/Network.png)
 
@@ -12,40 +12,38 @@ A free, amateur, non-profit Snow Leopard port of **AirportItlwm**, based on Open
 
 *User-provided screenshot: AirPort Extreme interface, Intel firmware iwn-5000 and 802.11 a/b/g/n capabilities. Reported capabilities are not a certification of every channel or feature.*
 
-## What works on the tested machine
+## What has worked on the tested machine
+
+Observed with release 1.0.1 on 10.6.8 and, for the items listed in the compatibility table, with the Lion code on 10.7.5. See the table for what has not been retested.
 
 - AirPort recognition in Network Preferences, the menu bar and System Profiler; no HeliPort required.
 - WPA2 Personal association, DHCP and real traffic over the wireless interface.
-- Loading at boot from `/System/Library/Extensions` with Snow Leopard's extension cache.
+- Loading at boot from `/System/Library/Extensions` through the system's extension cache.
 - Physical touch-button radio off/on and blue ↔ red/amber indication.
 - Rapid physical radio toggles: the driver stops the old running state before scheduling reinitialization.
 - Explicit disconnect or software radio off clears the driver's volatile network selection and derived WPA key. OS X may still reconnect using its own saved network settings.
 
 ## Compatibility — please read this first
 
-| Target | Status |
-| --- | --- |
-| HP Pavilion dv5-1170el + original HP Intel 5100 AGN, PCI 8086:4237 | Hardware-tested on OS X 10.6.8 x86_64 |
-| Other Intel 5XXX adapters | **HYPOTHESIS / experimental expansion target**, not tested or enabled by the supplied plist |
-| Other HP dv5 models or HP laptops with a similar touch button | Not tested; visually similar buttons do not prove identical GPIO wiring |
-| OS X Lion 10.7.x | **Planned work in progress; no Lion build or compatibility claim** |
-| 32-bit kernel, other OS X versions, WPA3, AWDL/AirDrop | Not supported or not tested by this release |
+| Target | Build | Status |
+| --- | --- | --- |
+| HP Pavilion dv5-1170el + Intel 5100 (8086:4237), **OS X 10.7.5** x86_64 | `dist/Lion-10.7.5/` | The Lion code was hardware-tested **before the rename to 2.0.0**: WPA2, 5 GHz, loading at boot, touch button and LED, reconnection after restart. The renamed 2.0.0 binary has not been retested. |
+| Same laptop, **Mac OS X 10.6.8** x86_64 | `dist/SnowLeopard-10.6.8/` | The 1.0.1 code was hardware-tested. 2.0.0 is that code with new names; it has **not been retested on 10.6.8**. |
+| Other Intel 5XXX adapters | — | **HYPOTHESIS / experimental expansion target**, not tested or enabled by the supplied plists |
+| Other HP dv5 models or HP laptops with a similar touch button | — | Not tested; visually similar buttons do not prove identical GPIO wiring |
+| 32-bit kernel, other OS X versions, WPA3, AWDL/AirDrop | — | Not supported or not tested |
 
-The upstream `iwn` backend and the included `iwn-5000` / `iwn-5150` firmware provide a basis for investigating the Intel 5XXX family. **The current release only matches PCI 8086:4237.** Adding other PCI IDs requires validation, not simply editing the plist. In particular, the HP GPIO code uses fixed platform I/O addresses and must not be assumed safe on unrelated machines.
+Each build is for its own system only: use `scripts/install.sh`, which picks by OS version. Do not install the Snow Leopard build on Lion or the reverse.
 
-### Release status
+The upstream `iwn` backend and the included `iwn-5000` / `iwn-5150` firmware provide a basis for investigating the Intel 5XXX family. **The current release only matches PCI 8086:4237.** Adding other PCI IDs requires validation, not simply editing a plist. In particular, the HP GPIO code uses fixed platform I/O addresses and must not be assumed safe on unrelated machines.
 
-**Stable release for the tested HP Pavilion dv5-1170el / Intel 5100 / Snow Leopard 10.6.8 x86_64 configuration.** The cleaned release was loaded and verified on the original laptop: AirPort/WPA2 connectivity, wireless traffic and the physical touch-button off/on color cycle all passed. This is hardware validation on one configuration, not a guarantee for other adapters, laptops or all network environments.
+## Download, build and install
 
-## Download and install
+There is no published 2.0.0 binary at the time of writing: [build it](docs/BUILD.md), then read [Installation and recovery](docs/INSTALL.md) in full before changing the system. A kernel extension runs inside the kernel: incorrect ABI, hardware assumptions or conflicts can cause a kernel panic. Keep a working recovery/boot method and an Ethernet connection available. Only one driver may match the card.
 
-Use the **latest 1.0.1 release asset**, not an upstream modern-macOS AirportItlwm release. The tested prebuilt bundle retains upstream version `2.3.0` / `2.3.0-sl`; **1.0.1 is this project's release number**, not a claim that the upstream driver was originally written here.
+Snow Leopard objects are compiled with LLVM clang on Linux and linked on OS X with Apple's tools. The Lion kext is built entirely on a Mac with Xcode 4.6.3. No proprietary Apple SDK, operating-system image, Apple kext or password is included.
 
-Read [Installation and recovery](docs/INSTALL.md) in full before changing the system. A kernel extension runs inside the kernel: incorrect ABI, hardware assumptions or conflicts can cause a kernel panic. Keep a working recovery/boot method and an Ethernet connection available. Never install it together with another itlwm/AirportItlwm driver for the same adapter.
-
-## Build it yourself
-
-[The build guide](docs/BUILD.md) explains the two-stage build actually used: LLVM clang on Linux produces x86_64 Mach-O objects; Xcode 4.2 with Apple's 10.6 SDK on OS X links the kernel extension. A modern Linux linker is not a substitute for Apple's `ld -kext`. No proprietary Apple SDK, operating-system image, Apple kext or password is included.
+See also [Lion porting notes](docs/PORTING-LION.md).
 
 ## How the HP wireless touch button works
 
@@ -73,7 +71,7 @@ Upstream source licenses and copyright notices are retained. Intel firmware is c
 
 ## Acknowledgements and sources
 
-- [OpenIntelWireless / itlwm](https://github.com/OpenIntelWireless/itlwm), especially zxystd and pigworlds: the original AirportItlwm controller, compatibility framework and Intel driver port. This project is a Snow Leopard/HP adaptation, not a driver written from scratch.
+- [OpenIntelWireless / itlwm](https://github.com/OpenIntelWireless/itlwm), especially zxystd and pigworlds: the original IO80211 (AirPort) front end, compatibility framework and Intel driver port. This project is a Snow Leopard/Lion/HP adaptation, not a driver written from scratch.
 - [OpenBSD](https://github.com/openbsd/src): `iwn`, net80211, cryptographic code and the original wireless stack, with individual authors credited in source notices.
 - [Acidanthera / MacKernelSDK](https://github.com/acidanthera/MacKernelSDK): kernel headers used for compilation.
 - [Prashant Vaibhav / Voodoo80211](https://github.com/mercurysquad/Voodoo80211): Snow Leopard IO80211 header foundation, with Apple and Voodoo80211 notices retained.

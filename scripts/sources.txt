@@ -68,6 +68,6 @@ src/itl80211/openbsd/net80211/ieee80211_crypto_tkip.c
 src/itl80211/openbsd/crypto/blf.c
 compat/sl106compat.cpp
 compat/dv5hpwmi.cpp
-src/AirportItlwm/AirportItlwm.cpp
-src/AirportItlwm/AirportItlwmInterface.cpp
-src/AirportItlwm/AirportSTAIOCTL.cpp
+src/WiFiHpDV5Intel5XXXWithButton/WiFiHpDV5Intel5XXXWithButton.cpp
+src/WiFiHpDV5Intel5XXXWithButton/WiFiHpDV5Intel5XXXWithButtonInterface.cpp
+src/WiFiHpDV5Intel5XXXWithButton/AirportSTAIOCTL.cpp

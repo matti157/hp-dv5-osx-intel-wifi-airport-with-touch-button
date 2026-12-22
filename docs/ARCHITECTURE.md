@@ -1,12 +1,12 @@
-# Architecture and Snow Leopard port notes
+# Architecture and port notes
 
 ## Layers
 
-1. `src/AirportItlwm/`: the OS X AirPort controller, interface and station request dispatcher. OS X submits scan, radio and association requests using the historical Apple80211 structures.
-2. `compat/apple80211/`: Snow Leopard IO80211 declarations. The tested IO80211Family 320.1 x86_64 controller size is `0x158`, interface size `0x210`. Modern AirportItlwm headers are not binary-compatible substitutes.
+1. `src/WiFiHpDV5Intel5XXXWithButton/`: the OS X AirPort controller, interface and station request dispatcher. OS X submits scan, radio and association requests using the historical Apple80211 structures.
+2. `compat/apple80211-sl/`, `compat/apple80211-lion/` and the shared `compat/apple80211/`: IO80211 declarations, chosen with `-I` by the build scripts. Lion-only code is selected by `DV5_LION`; see [Lion porting notes](PORTING-LION.md). The tested IO80211Family 320.1 x86_64 controller size is `0x158`, interface size `0x210`. Headers for modern macOS are not binary-compatible substitutes.
 3. `src/itl80211/`: upstream net80211, mbuf/task compatibility and cryptography. The backend performs WPA2 Personal authentication; OS X recognizes the network port as AirPort.
 4. `src/itlwm/hal_iwn/`: Intel 5100 hardware/firmware operations, RF kill and the HP panel GPIO adaptation. Other upstream HAL code is retained because the shared controller's build still references it; it does not expand the supplied plist's hardware match list.
-5. `compat/sl106compat.cpp`: substitutions for kernel APIs not exported on Snow Leopard.
+5. `compat/sl106compat.cpp`: substitutions for kernel APIs not exported on Snow Leopard (not linked on Lion, which exports them).
 6. `compat/dv5hpwmi.cpp`: HP software WLAN state inspection/restoration through WMI, separate from panel color.
 
 ## Important ABI and lifecycle changes
