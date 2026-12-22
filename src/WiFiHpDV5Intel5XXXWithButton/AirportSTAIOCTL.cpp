@@ -2,21 +2,53 @@
  * Original authors and licenses are retained below. */
 //
 //  AirportSTAIOCTL.cpp
-//  AirportItlwm
+//  WiFiHpDV5Intel5XXXWithButton
 //
 //  Created by qcwap on 2020/9/4.
 //  Copyright © 2020 钟先耀. All rights reserved.
 //
 
-#include "AirportItlwm.hpp"
+#include "WiFiHpDV5Intel5XXXWithButton.hpp"
 #include <sys/_netstat.h>
 #include "airport_selection.h"
 
 extern IOCommandGate *_fCommandGate;
 
+#ifdef DV5_LION
+/*
+ * ABI guards for IO80211Family 420.3 (Lion 10.7.5, x86_64): the values are the
+ * base object sizes and the buffer lengths Lion's dispatcher allocates/copies.
+ */
+static_assert(sizeof(IO80211Controller) == 352 && sizeof(IO80211Interface) == 552, "base object size");
+static_assert(sizeof(struct apple80211req) == 40, "apple80211req");
+static_assert(sizeof(struct apple80211_ssid_data) == 40 && sizeof(struct apple80211_channel_data) == 16 &&
+              sizeof(struct apple80211_authtype_data) == 12 && sizeof(struct apple80211_protmode_data) == 12 &&
+              sizeof(struct apple80211_txpower_data) == 12 && sizeof(struct apple80211_rate_data) <= 24 &&
+              sizeof(struct apple80211_bssid_data) <= 16, "Lion ioctl sizes 1");
+static_assert(sizeof(struct apple80211_capability_data) == 8 && sizeof(struct apple80211_rssi_data) == 52 &&
+              sizeof(struct apple80211_noise_data) == 52 && sizeof(struct apple80211_power_data) == 24 &&
+              sizeof(struct apple80211_antenna_data) == 24 && sizeof(struct apple80211_deauth_data) == 16 &&
+              sizeof(struct apple80211_phymode_data) == 12, "Lion ioctl sizes 2");
+static_assert(sizeof(struct apple80211_rsn_ie_data) <= 264 && sizeof(struct apple80211_version_data) == 264 &&
+              sizeof(struct apple80211_rate_set_data) == 188 && sizeof(struct apple80211_sup_channel_data) == 1544 &&
+              sizeof(struct apple80211_mcs_index_set_data) == 16 && sizeof(struct apple80211_radio_info_data) == 8 &&
+              sizeof(struct apple80211_scan_result) == 144 && sizeof(struct apple80211_key) == 68 &&
+              sizeof(struct apple80211_ap_ie_data) == 16, "Lion ioctl sizes 3");
+static_assert(__builtin_offsetof(struct apple80211_assoc_data, ad_auth_upper) == 8 &&
+              __builtin_offsetof(struct apple80211_assoc_data, ad_key) == 56 &&
+              __builtin_offsetof(struct apple80211_assoc_data, ad_rsn_ie) == 126 &&
+              __builtin_offsetof(struct apple80211_scan_data, scan_type) == 52, "Lion request offsets");
+static_assert(sizeof(struct apple80211_scan_multiple_data) == 2312 &&
+              __builtin_offsetof(struct apple80211_scan_multiple_data, ssids) == 12 &&
+              __builtin_offsetof(struct apple80211_scan_multiple_data, bssid_count) == 652 &&
+              __builtin_offsetof(struct apple80211_scan_multiple_data, bssids) == 656 &&
+              __builtin_offsetof(struct apple80211_scan_multiple_data, scan_type) == 752 &&
+              __builtin_offsetof(struct apple80211_scan_multiple_data, num_channels) == 768 &&
+              __builtin_offsetof(struct apple80211_scan_multiple_data, channels) == 772, "Lion scan multiple ABI");
+#endif
 
 
-SInt32 AirportItlwm::apple80211Request(unsigned int request_type,
+SInt32 WiFiHpDV5Intel5XXXWithButton::apple80211Request(unsigned int request_type,
                                        int request_number,
                                        IO80211Interface *interface,
                                        void *data)
@@ -53,6 +85,11 @@ SInt32 AirportItlwm::apple80211Request(unsigned int request_type,
         case APPLE80211_IOC_SCAN_RESULT:  // 11
             IOCTL_GET(request_type, SCAN_RESULT, apple80211_scan_result*);
             break;
+#ifdef DV5_LION
+        case APPLE80211_IOC_SCAN_REQ_MULTIPLE:  // 86
+            IOCTL_SET(request_type, SCAN_REQ_MULTIPLE, apple80211_scan_multiple_data);
+            break;
+#endif
         case APPLE80211_IOC_CARD_CAPABILITIES:  // 12
             IOCTL_GET(request_type, CARD_CAPABILITIES, apple80211_capability_data);
             break;
@@ -152,7 +189,7 @@ SInt32 AirportItlwm::apple80211Request(unsigned int request_type,
     return ret;
 }
 
-IOReturn AirportItlwm::
+IOReturn WiFiHpDV5Intel5XXXWithButton::
 getSSID(OSObject *object,
                         struct apple80211_ssid_data *sd)
 {
@@ -167,13 +204,13 @@ getSSID(OSObject *object,
     return 6;
 }
 
-IOReturn AirportItlwm::
+IOReturn WiFiHpDV5Intel5XXXWithButton::
 setSSID(OSObject *object, struct apple80211_ssid_data *sd)
 {
     return kIOReturnSuccess;
 }
 
-IOReturn AirportItlwm::
+IOReturn WiFiHpDV5Intel5XXXWithButton::
 getAUTH_TYPE(OSObject *object, struct apple80211_authtype_data *ad)
 {
     ad->version = APPLE80211_VERSION;
@@ -182,7 +219,7 @@ getAUTH_TYPE(OSObject *object, struct apple80211_authtype_data *ad)
     return kIOReturnSuccess;
 }
 
-IOReturn AirportItlwm::
+IOReturn WiFiHpDV5Intel5XXXWithButton::
 setAUTH_TYPE(OSObject *object, struct apple80211_authtype_data *ad)
 {
     current_authtype_lower = ad->authtype_lower;
@@ -190,7 +227,7 @@ setAUTH_TYPE(OSObject *object, struct apple80211_authtype_data *ad)
     return kIOReturnSuccess;
 }
 
-IOReturn AirportItlwm::
+IOReturn WiFiHpDV5Intel5XXXWithButton::
 setCIPHER_KEY(OSObject *object, struct apple80211_key *key)
 {
     XYLog("%s\n", __FUNCTION__);
@@ -287,7 +324,7 @@ static int ieeeChanFlag2apple(int flags, int bw)
     return ret;
 }
 
-IOReturn AirportItlwm::
+IOReturn WiFiHpDV5Intel5XXXWithButton::
 getCHANNEL(OSObject *object,
                            struct apple80211_channel_data *cd)
 {
@@ -303,14 +340,14 @@ getCHANNEL(OSObject *object,
     return 6;
 }
 
-IOReturn AirportItlwm::
+IOReturn WiFiHpDV5Intel5XXXWithButton::
 setCHANNEL(OSObject *object, struct apple80211_channel_data *data)
 {
     XYLog("%s channel=%d\n", __FUNCTION__, data->channel.channel);
     return kIOReturnError;
 }
 
-IOReturn AirportItlwm::
+IOReturn WiFiHpDV5Intel5XXXWithButton::
 getPROTMODE(OSObject *object, struct apple80211_protmode_data *pd)
 {
     struct ieee80211com *ic = fHalService->get80211Controller();
@@ -324,13 +361,13 @@ getPROTMODE(OSObject *object, struct apple80211_protmode_data *pd)
     return 6;
 }
 
-IOReturn AirportItlwm::
+IOReturn WiFiHpDV5Intel5XXXWithButton::
 setPROTMODE(OSObject *object, struct apple80211_protmode_data *pd)
 {
     return kIOReturnError;
 }
 
-IOReturn AirportItlwm::
+IOReturn WiFiHpDV5Intel5XXXWithButton::
 getTXPOWER(OSObject *object,
                            struct apple80211_txpower_data *txd)
 {
@@ -345,7 +382,7 @@ getTXPOWER(OSObject *object,
     return 6;
 }
 
-IOReturn AirportItlwm::
+IOReturn WiFiHpDV5Intel5XXXWithButton::
 getRATE(OSObject *object, struct apple80211_rate_data *rd)
 {
     struct ieee80211com *ic = fHalService->get80211Controller();
@@ -398,7 +435,7 @@ getRATE(OSObject *object, struct apple80211_rate_data *rd)
     return 6;
 }
 
-IOReturn AirportItlwm::
+IOReturn WiFiHpDV5Intel5XXXWithButton::
 getBSSID(OSObject *object,
                          struct apple80211_bssid_data *bd)
 {
@@ -412,14 +449,14 @@ getBSSID(OSObject *object,
     return 6;
 }
 
-IOReturn AirportItlwm::
+IOReturn WiFiHpDV5Intel5XXXWithButton::
 setBSSID(OSObject *object, struct apple80211_bssid_data *data)
 {
     XYLog("%s bssid=%s\n", __FUNCTION__, ether_sprintf(data->bssid.octet));
     return kIOReturnSuccess;
 }
 
-IOReturn AirportItlwm::
+IOReturn WiFiHpDV5Intel5XXXWithButton::
 getCARD_CAPABILITIES(OSObject *object,
                                      struct apple80211_capability_data *cd)
 {
@@ -451,12 +488,16 @@ getCARD_CAPABILITIES(OSObject *object,
     // if (caps & IEEE80211_C_MONITOR)
     //     cd->capabilities[1] |= 1 << (APPLE80211_CAP_MONITOR - 8);
     // WPA not enabled, like on Apple cards
+#ifdef DV5_LION
+    // Lion capability 22: IO80211ScanManager only forwards SCAN_REQ_MULTIPLE when it is set.
+    cd->capabilities[2] |= 1 << (22 - 16);
+#endif
 
     cd->version = APPLE80211_VERSION;
     return kIOReturnSuccess;
 }
 
-IOReturn AirportItlwm::
+IOReturn WiFiHpDV5Intel5XXXWithButton::
 getSTATE(OSObject *object,
                          struct apple80211_state_data *sd)
 {
@@ -466,7 +507,7 @@ getSTATE(OSObject *object,
     return kIOReturnSuccess;
 }
 
-IOReturn AirportItlwm::
+IOReturn WiFiHpDV5Intel5XXXWithButton::
 getMCS_INDEX_SET(OSObject *object, struct apple80211_mcs_index_set_data *ad)
 {
     struct ieee80211com *ic = fHalService->get80211Controller();
@@ -481,7 +522,7 @@ getMCS_INDEX_SET(OSObject *object, struct apple80211_mcs_index_set_data *ad)
     return 6;
 }
 
-IOReturn AirportItlwm::
+IOReturn WiFiHpDV5Intel5XXXWithButton::
 getRATE_SET(OSObject *object, struct apple80211_rate_set_data *ad)
 {
     struct ieee80211com *ic = fHalService->get80211Controller();
@@ -501,7 +542,7 @@ getRATE_SET(OSObject *object, struct apple80211_rate_set_data *ad)
     return 6;
 }
 
-IOReturn AirportItlwm::
+IOReturn WiFiHpDV5Intel5XXXWithButton::
 getPHY_MODE(OSObject *object,
                             struct apple80211_phymode_data *pd)
 {
@@ -537,7 +578,7 @@ getPHY_MODE(OSObject *object,
     return kIOReturnSuccess;
 }
 
-IOReturn AirportItlwm::
+IOReturn WiFiHpDV5Intel5XXXWithButton::
 getOP_MODE(OSObject *object,
                            struct apple80211_opmode_data *od)
 {
@@ -546,7 +587,7 @@ getOP_MODE(OSObject *object,
     return kIOReturnSuccess;
 }
 
-IOReturn AirportItlwm::
+IOReturn WiFiHpDV5Intel5XXXWithButton::
 getRSSI(OSObject *object,
                         struct apple80211_rssi_data *rd)
 {
@@ -564,7 +605,7 @@ getRSSI(OSObject *object,
     return 6;
 }
 
-IOReturn AirportItlwm::
+IOReturn WiFiHpDV5Intel5XXXWithButton::
 getRSN_IE(OSObject *object, struct apple80211_rsn_ie_data *data)
 {
 #ifdef USE_APPLE_SUPPLICANT
@@ -587,7 +628,7 @@ getRSN_IE(OSObject *object, struct apple80211_rsn_ie_data *data)
 #endif
 }
 
-IOReturn AirportItlwm::
+IOReturn WiFiHpDV5Intel5XXXWithButton::
 setRSN_IE(OSObject *object, struct apple80211_rsn_ie_data *data)
 {
 #ifdef USE_APPLE_SUPPLICANT
@@ -604,7 +645,7 @@ setRSN_IE(OSObject *object, struct apple80211_rsn_ie_data *data)
 #endif
 }
 
-IOReturn AirportItlwm::
+IOReturn WiFiHpDV5Intel5XXXWithButton::
 getAP_IE_LIST(OSObject *object, struct apple80211_ap_ie_data *data)
 {
 #ifdef USE_APPLE_SUPPLICANT
@@ -622,7 +663,7 @@ getAP_IE_LIST(OSObject *object, struct apple80211_ap_ie_data *data)
 #endif
 }
 
-IOReturn AirportItlwm::
+IOReturn WiFiHpDV5Intel5XXXWithButton::
 getNOISE(OSObject *object,
                          struct apple80211_noise_data *nd)
 {
@@ -639,7 +680,7 @@ getNOISE(OSObject *object,
     return 6;
 }
 
-IOReturn AirportItlwm::
+IOReturn WiFiHpDV5Intel5XXXWithButton::
 getINT_MIT(OSObject *object, struct apple80211_intmit_data *imd)
 {
     if (!imd)
@@ -649,7 +690,7 @@ getINT_MIT(OSObject *object, struct apple80211_intmit_data *imd)
     return kIOReturnSuccess;
 }
 
-IOReturn AirportItlwm::
+IOReturn WiFiHpDV5Intel5XXXWithButton::
 getPOWER(OSObject *object,
                          struct apple80211_power_data *pd)
 {
@@ -664,7 +705,7 @@ getPOWER(OSObject *object,
     return kIOReturnSuccess;
 }
 
-IOReturn AirportItlwm::
+IOReturn WiFiHpDV5Intel5XXXWithButton::
 getPOWERSAVE(OSObject *object, struct apple80211_powersave_data *pd)
 {
     pd->version = APPLE80211_VERSION;
@@ -672,7 +713,7 @@ getPOWERSAVE(OSObject *object, struct apple80211_powersave_data *pd)
     return kIOReturnSuccess;
 }
 
-IOReturn AirportItlwm::
+IOReturn WiFiHpDV5Intel5XXXWithButton::
 setPOWER(OSObject *object,
                          struct apple80211_power_data *pd)
 {
@@ -699,7 +740,7 @@ setPOWER(OSObject *object,
     return kIOReturnSuccess;
 }
 
-IOReturn AirportItlwm::
+IOReturn WiFiHpDV5Intel5XXXWithButton::
 setASSOCIATE(OSObject *object,
                              struct apple80211_assoc_data *ad)
 {
@@ -739,7 +780,7 @@ setASSOCIATE(OSObject *object,
     return kIOReturnSuccess;
 }
 
-IOReturn AirportItlwm::
+IOReturn WiFiHpDV5Intel5XXXWithButton::
 getASSOCIATE_RESULT(OSObject *object, struct apple80211_assoc_result_data *ad)
 {
     XYLog("%s\n", __FUNCTION__);
@@ -753,7 +794,7 @@ getASSOCIATE_RESULT(OSObject *object, struct apple80211_assoc_result_data *ad)
     return kIOReturnError;
 }
 
-IOReturn AirportItlwm::setDISASSOCIATE(OSObject *object)
+IOReturn WiFiHpDV5Intel5XXXWithButton::setDISASSOCIATE(OSObject *object)
 {
     XYLog("%s\n", __FUNCTION__);
     struct ieee80211com *ic = fHalService->get80211Controller();
@@ -778,7 +819,7 @@ IOReturn AirportItlwm::setDISASSOCIATE(OSObject *object)
     return kIOReturnSuccess;
 }
 
-IOReturn AirportItlwm::
+IOReturn WiFiHpDV5Intel5XXXWithButton::
 getSUPPORTED_CHANNELS(OSObject *object, struct apple80211_sup_channel_data *ad)
 {
     if (!ad)
@@ -803,7 +844,7 @@ getSUPPORTED_CHANNELS(OSObject *object, struct apple80211_sup_channel_data *ad)
     return kIOReturnSuccess;
 }
 
-IOReturn AirportItlwm::
+IOReturn WiFiHpDV5Intel5XXXWithButton::
 getLOCALE(OSObject *object,
                           struct apple80211_locale_data *ld)
 {
@@ -815,7 +856,7 @@ getLOCALE(OSObject *object,
     return kIOReturnSuccess;
 }
 
-IOReturn AirportItlwm::
+IOReturn WiFiHpDV5Intel5XXXWithButton::
 getDEAUTH(OSObject *object,
                           struct apple80211_deauth_data *da)
 {
@@ -828,7 +869,7 @@ getDEAUTH(OSObject *object,
     return kIOReturnSuccess;
 }
 
-IOReturn AirportItlwm::
+IOReturn WiFiHpDV5Intel5XXXWithButton::
 getASSOCIATION_STATUS(OSObject *object, struct apple80211_assoc_status_data *hv)
 {
     struct ieee80211com *ic = fHalService->get80211Controller();
@@ -845,7 +886,7 @@ getASSOCIATION_STATUS(OSObject *object, struct apple80211_assoc_status_data *hv)
     return kIOReturnSuccess;
 }
 
-IOReturn AirportItlwm::
+IOReturn WiFiHpDV5Intel5XXXWithButton::
 setSCANCACHE_CLEAR(OSObject *object, struct apple80211req *req)
 {
     XYLog("%s\n", __FUNCTION__);
@@ -857,7 +898,7 @@ setSCANCACHE_CLEAR(OSObject *object, struct apple80211req *req)
     return kIOReturnSuccess;
 }
 
-IOReturn AirportItlwm::
+IOReturn WiFiHpDV5Intel5XXXWithButton::
 setDEAUTH(OSObject *object,
                           struct apple80211_deauth_data *da)
 {
@@ -865,7 +906,7 @@ setDEAUTH(OSObject *object,
     return kIOReturnSuccess;
 }
 
-void AirportItlwm::
+void WiFiHpDV5Intel5XXXWithButton::
 eventHandler(struct ieee80211com *ic, int msgCode, void *data)
 {
     IO80211Interface *interface = OSDynamicCast(IO80211Interface, ic->ic_ac.ac_if.iface);
@@ -891,7 +932,7 @@ eventHandler(struct ieee80211com *ic, int msgCode, void *data)
     }
 }
 
-IOReturn AirportItlwm::
+IOReturn WiFiHpDV5Intel5XXXWithButton::
 getTX_ANTENNA(OSObject *object,
                               apple80211_antenna_data *ad)
 {
@@ -904,7 +945,7 @@ getTX_ANTENNA(OSObject *object,
     return kIOReturnSuccess;
 }
 
-IOReturn AirportItlwm::
+IOReturn WiFiHpDV5Intel5XXXWithButton::
 getANTENNA_DIVERSITY(OSObject *object,
                                      apple80211_antenna_data *ad)
 {
@@ -916,7 +957,7 @@ getANTENNA_DIVERSITY(OSObject *object,
     return kIOReturnSuccess;
 }
 
-IOReturn AirportItlwm::
+IOReturn WiFiHpDV5Intel5XXXWithButton::
 getDRIVER_VERSION(OSObject *object,
                                   struct apple80211_version_data *hv)
 {
@@ -928,7 +969,7 @@ getDRIVER_VERSION(OSObject *object,
     return kIOReturnSuccess;
 }
 
-IOReturn AirportItlwm::
+IOReturn WiFiHpDV5Intel5XXXWithButton::
 getHARDWARE_VERSION(OSObject *object,
                                     struct apple80211_version_data *hv)
 {
@@ -940,7 +981,7 @@ getHARDWARE_VERSION(OSObject *object,
     return kIOReturnSuccess;
 }
 
-IOReturn AirportItlwm::
+IOReturn WiFiHpDV5Intel5XXXWithButton::
 getCOUNTRY_CODE(OSObject *object,
                                 struct apple80211_country_code_data *cd)
 {
@@ -957,7 +998,7 @@ getCOUNTRY_CODE(OSObject *object,
     return kIOReturnSuccess;
 }
 
-IOReturn AirportItlwm::
+IOReturn WiFiHpDV5Intel5XXXWithButton::
 setCOUNTRY_CODE(OSObject *object, struct apple80211_country_code_data *data)
 {
     XYLog("%s cc=%s\n", __FUNCTION__, data->cc);
@@ -968,7 +1009,7 @@ setCOUNTRY_CODE(OSObject *object, struct apple80211_country_code_data *data)
     return kIOReturnSuccess;
 }
 
-IOReturn AirportItlwm::
+IOReturn WiFiHpDV5Intel5XXXWithButton::
 getMCS(OSObject *object, struct apple80211_mcs_data* md)
 {
     struct ieee80211com *ic = fHalService->get80211Controller();
@@ -979,7 +1020,7 @@ getMCS(OSObject *object, struct apple80211_mcs_data* md)
     return kIOReturnSuccess;
 }
 
-IOReturn AirportItlwm::
+IOReturn WiFiHpDV5Intel5XXXWithButton::
 getRADIO_INFO(OSObject *object, struct apple80211_radio_info_data* md)
 {
     if (!md)
@@ -989,7 +1030,39 @@ getRADIO_INFO(OSObject *object, struct apple80211_radio_info_data* md)
     return kIOReturnSuccess;
 }
 
-IOReturn AirportItlwm::
+#ifdef DV5_LION
+IOReturn WiFiHpDV5Intel5XXXWithButton::
+setSCAN_REQ(OSObject *object,
+                            struct apple80211_scan_data *sd)
+{
+    return startScan(sd->scan_type);
+}
+
+/*
+ * The driver has no directed scan: the SSID/BSSID/channel lists are checked and otherwise
+ * ignored, and every cached node is returned (hidden networks are not probed here).
+ * The pointer is IO80211Family's kernel copy and is not kept after returning.
+ */
+IOReturn WiFiHpDV5Intel5XXXWithButton::
+setSCAN_REQ_MULTIPLE(OSObject *object, struct apple80211_scan_multiple_data *sd)
+{
+    if (!sd || sd->ssid_count > APPLE80211_SCAN_MULTIPLE_MAX_SSIDS ||
+        sd->bssid_count > APPLE80211_SCAN_MULTIPLE_MAX_BSSIDS ||
+        sd->num_channels > APPLE80211_SCAN_MULTIPLE_MAX_CHANNELS)
+        return 22;
+    for (uint32_t i = 0; i < sd->ssid_count; i++)
+        if (sd->ssids[i].ssid_len > APPLE80211_MAX_SSID_LEN)
+            return 22;
+    return startScan(sd->scan_type);
+}
+
+IOReturn WiFiHpDV5Intel5XXXWithButton::
+startScan(uint32_t scan_type)
+{
+    struct ieee80211com *ic = fHalService->get80211Controller();
+#define DV5_SCAN_TYPE scan_type
+#else
+IOReturn WiFiHpDV5Intel5XXXWithButton::
 setSCAN_REQ(OSObject *object,
                             struct apple80211_scan_data *sd)
 {
@@ -1006,11 +1079,13 @@ setSCAN_REQ(OSObject *object,
           sd->ssid,
           ether_sprintf(sd->bssid.octet));
 #endif
+#define DV5_SCAN_TYPE sd->scan_type
+#endif
     if (fScanResultWrapping)
         return 22;
     if (ic->ic_state <= IEEE80211_S_INIT)
         return 22;
-    if (sd->scan_type == APPLE80211_SCAN_TYPE_FAST || sd->scan_type == APPLE80211_SCAN_TYPE_PASSIVE) {
+    if (DV5_SCAN_TYPE == APPLE80211_SCAN_TYPE_FAST || DV5_SCAN_TYPE == APPLE80211_SCAN_TYPE_PASSIVE) {
         if (scanSource) {
             scanSource->setTimeoutMS(100);
             scanSource->enable();
@@ -1024,8 +1099,9 @@ setSCAN_REQ(OSObject *object,
     }
     return kIOReturnSuccess;
 }
+#undef DV5_SCAN_TYPE
 
-IOReturn AirportItlwm::
+IOReturn WiFiHpDV5Intel5XXXWithButton::
 getSCAN_RESULT(OSObject *object, struct apple80211_scan_result **sr)
 {
     struct ieee80211com *ic = fHalService->get80211Controller();
@@ -1043,7 +1119,7 @@ getSCAN_RESULT(OSObject *object, struct apple80211_scan_result **sr)
 //    XYLog("%s ni_bssid=%s ni_essid=%s channel=%d flags=%d asr_cap=%d asr_nrates=%d asr_ssid_len=%d asr_ie_len=%d asr_rssi=%d\n", __FUNCTION__, ether_sprintf(fNextNodeToSend->ni_bssid), fNextNodeToSend->ni_essid, ieee80211_chan2ieee(ic, fNextNodeToSend->ni_chan), ieeeChanFlag2apple(fNextNodeToSend->ni_chan->ic_flags), fNextNodeToSend->ni_capinfo, fNextNodeToSend->ni_rates.rs_nrates, fNextNodeToSend->ni_esslen, fNextNodeToSend->ni_rsnie_tlv == NULL ? 0 : fNextNodeToSend->ni_rsnie_tlv_len, fNextNodeToSend->ni_rssi);
     static_assert(__builtin_offsetof(apple80211_scan_result, asr_ie_len) == 0x86 &&
                   __builtin_offsetof(apple80211_scan_result, asr_ie_data) == 0x88,
-                  "IO80211Family 320.1 scan ABI");
+                  "IO80211Family 320.1/420.3 scan ABI");
     apple80211_scan_result* result = (apple80211_scan_result* )fNextNodeToSend->verb;
     bzero(result, sizeof(*result));
     result->version = APPLE80211_VERSION;

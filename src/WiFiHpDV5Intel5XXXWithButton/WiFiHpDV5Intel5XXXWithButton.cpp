@@ -13,14 +13,14 @@
 * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 * GNU General Public License for more details.
 */
-#include "AirportItlwm.hpp"
+#include "WiFiHpDV5Intel5XXXWithButton.hpp"
 
 #include <crypto/sha1.h>
 #include <net80211/ieee80211_priv.h>
 #include <net80211/ieee80211_var.h>
 
 #define super IO80211Controller
-OSDefineMetaClassAndStructors(AirportItlwm, IO80211Controller);
+OSDefineMetaClassAndStructors(WiFiHpDV5Intel5XXXWithButton, IO80211Controller);
 OSDefineMetaClassAndStructors(CTimeout, OSObject)
 
 extern "C" void dv5_hp_wmi_init(void);
@@ -28,7 +28,7 @@ extern "C" void dv5_hp_wmi_init(void);
 IO80211WorkLoop *_fWorkloop;
 IOCommandGate *_fCommandGate;
 
-bool AirportItlwm::init(OSDictionary *properties)
+bool WiFiHpDV5Intel5XXXWithButton::init(OSDictionary *properties)
 {
     bool ret = super::init(properties);
     power_state = 0;
@@ -64,7 +64,7 @@ static void pciMsiXClearAndSet(IOPCIDevice *device, UInt8 msixCap, UInt16 clear,
     device->configWrite16(msixCap + PCI_MSIX_FLAGS, ctrl);
 }
 
-IOService* AirportItlwm::probe(IOService *provider, SInt32 *score)
+IOService* WiFiHpDV5Intel5XXXWithButton::probe(IOService *provider, SInt32 *score)
 {
     bool isMatch = false;
     super::probe(provider, score);
@@ -103,7 +103,7 @@ IOService* AirportItlwm::probe(IOService *provider, SInt32 *score)
     return NULL;
 }
 
-bool AirportItlwm::configureInterface(IONetworkInterface *netif)
+bool WiFiHpDV5Intel5XXXWithButton::configureInterface(IONetworkInterface *netif)
 {
     IONetworkData *nd;
     struct _ifnet *ifp = &fHalService->get80211Controller()->ic_ac.ac_if;
@@ -128,11 +128,11 @@ bool AirportItlwm::configureInterface(IONetworkInterface *netif)
     return true;
 }
 
-IONetworkInterface *AirportItlwm::createInterface()
+IONetworkInterface *WiFiHpDV5Intel5XXXWithButton::createInterface()
 {
-    AirportItlwmInterface *netif = new AirportItlwmInterface;
+    WiFiHpDV5Intel5XXXWithButtonInterface *netif = new WiFiHpDV5Intel5XXXWithButtonInterface;
     if (!netif) {
-        IOLog("AirportItlwm SL: interface allocation failed\n");
+        IOLog("WiFiHpDV5Intel5XXXWithButton: interface allocation failed\n");
         return NULL;
     }
     bool initialized = netif->init(this);
@@ -143,7 +143,7 @@ IONetworkInterface *AirportItlwm::createInterface()
     return netif;
 }
 
-void AirportItlwm::associateSSID(uint8_t *ssid, uint32_t ssid_len, const struct ether_addr &bssid, uint32_t authtype_lower, uint32_t authtype_upper, uint8_t *key, uint32_t key_len, int key_index) 
+void WiFiHpDV5Intel5XXXWithButton::associateSSID(uint8_t *ssid, uint32_t ssid_len, const struct ether_addr &bssid, uint32_t authtype_lower, uint32_t authtype_upper, uint8_t *key, uint32_t key_len, int key_index) 
 {
     struct ieee80211com *ic = fHalService->get80211Controller();
     
@@ -198,7 +198,7 @@ void AirportItlwm::associateSSID(uint8_t *ssid, uint32_t ssid_len, const struct 
     }
 }
 
-void AirportItlwm::setPTK(const u_int8_t *key, size_t key_len) {
+void WiFiHpDV5Intel5XXXWithButton::setPTK(const u_int8_t *key, size_t key_len) {
     struct ieee80211com *ic = fHalService->get80211Controller();
     struct ieee80211_node	* ni = ic->ic_bss;
     struct ieee80211_key *k;
@@ -239,7 +239,7 @@ void AirportItlwm::setPTK(const u_int8_t *key, size_t key_len) {
               ic->ic_if.if_xname, ether_sprintf(ni->ni_macaddr));
 }
 
-void AirportItlwm::setGTK(const u_int8_t *gtk, size_t key_len, u_int8_t kid, u_int8_t *rsc) {
+void WiFiHpDV5Intel5XXXWithButton::setGTK(const u_int8_t *gtk, size_t key_len, u_int8_t kid, u_int8_t *rsc) {
     struct ieee80211com *ic = fHalService->get80211Controller();
     struct ieee80211_node	* ni = ic->ic_bss;
     struct ieee80211_key *k;
@@ -293,7 +293,7 @@ void AirportItlwm::setGTK(const u_int8_t *gtk, size_t key_len, u_int8_t kid, u_i
 }
 
 
-bool AirportItlwm::
+bool WiFiHpDV5Intel5XXXWithButton::
 createMediumTables(const IONetworkMedium **primary)
 {
     IONetworkMedium    *medium;
@@ -319,7 +319,7 @@ createMediumTables(const IONetworkMedium **primary)
     return result;
 }
 
-bool AirportItlwm::start(IOService *provider)
+bool WiFiHpDV5Intel5XXXWithButton::start(IOService *provider)
 {
     int boot_value = 0;
     if (!super::start(provider)) {
@@ -355,7 +355,7 @@ bool AirportItlwm::start(IOService *provider)
         releaseAll();
         return false;
     }
-    _fCommandGate = IOCommandGate::commandGate(this, (IOCommandGate::Action)AirportItlwm::tsleepHandler);
+    _fCommandGate = IOCommandGate::commandGate(this, (IOCommandGate::Action)WiFiHpDV5Intel5XXXWithButton::tsleepHandler);
     if (_fCommandGate == 0) {
         XYLog("No command gate!!\n");
         super::stop(pciNub);
@@ -392,7 +392,7 @@ bool AirportItlwm::start(IOService *provider)
         releaseAll();
         return false;
     }
-    watchdogTimer = IOTimerEventSource::timerEventSource(this, OSMemberFunctionCast(IOTimerEventSource::Action, this, &AirportItlwm::watchdogAction));
+    watchdogTimer = IOTimerEventSource::timerEventSource(this, OSMemberFunctionCast(IOTimerEventSource::Action, this, &WiFiHpDV5Intel5XXXWithButton::watchdogAction));
     if (!watchdogTimer) {
         XYLog("init watchdog fail\n");
         fHalService->detach(pciNub);
@@ -416,37 +416,43 @@ bool AirportItlwm::start(IOService *provider)
     return true;
 
 attachFailed:
-    IOLog("AirportItlwm SL: interface setup failed\n");
+    IOLog("WiFiHpDV5Intel5XXXWithButton: interface setup failed\n");
     fHalService->detach(pciNub);
     super::stop(pciNub);
     releaseAll();
     return false;
 }
 
-void AirportItlwm::watchdogAction(IOTimerEventSource *timer)
+void WiFiHpDV5Intel5XXXWithButton::watchdogAction(IOTimerEventSource *timer)
 {
     struct _ifnet *ifp = &fHalService->get80211Controller()->ic_ac.ac_if;
     (*ifp->if_watchdog)(ifp);
     watchdogTimer->setTimeoutMS(kWatchDogTimerPeriod);
 }
 
-void AirportItlwm::fakeScanDone(OSObject *owner, IOTimerEventSource *sender)
+void WiFiHpDV5Intel5XXXWithButton::fakeScanDone(OSObject *owner, IOTimerEventSource *sender)
 {
-    AirportItlwm *that = (AirportItlwm *)owner;
+    WiFiHpDV5Intel5XXXWithButton *that = (WiFiHpDV5Intel5XXXWithButton *)owner;
+#ifdef DV5_LION
+    IO80211Interface *interface = that->getNetworkInterface();
+    if (interface)
+        interface->postMessage(APPLE80211_M_SCAN_DONE);
+#else
     that->getNetworkInterface()->postMessage(APPLE80211_M_SCAN_DONE);
+#endif
 }
 
-const OSString * AirportItlwm::newVendorString() const
+const OSString * WiFiHpDV5Intel5XXXWithButton::newVendorString() const
 {
     return OSString::withCString("Apple");
 }
 
-const OSString * AirportItlwm::newModelString() const
+const OSString * WiFiHpDV5Intel5XXXWithButton::newModelString() const
 {
     return OSString::withCString(fHalService->getDriverInfo()->getFirmwareName());
 }
 
-bool AirportItlwm::initPCIPowerManagment(IOPCIDevice *provider)
+bool WiFiHpDV5Intel5XXXWithButton::initPCIPowerManagment(IOPCIDevice *provider)
 {
     UInt16 reg16;
 
@@ -471,28 +477,34 @@ bool AirportItlwm::initPCIPowerManagment(IOPCIDevice *provider)
     return true;
 }
 
-bool AirportItlwm::createWorkLoop()
+bool WiFiHpDV5Intel5XXXWithButton::createWorkLoop()
 {
     _fWorkloop = IO80211WorkLoop::workLoop();
     return _fWorkloop != 0;
 }
 
-IOWorkLoop *AirportItlwm::getWorkLoop() const
+IOWorkLoop *WiFiHpDV5Intel5XXXWithButton::getWorkLoop() const
 {
     return _fWorkloop;
 }
 
-IOReturn AirportItlwm::selectMedium(const IONetworkMedium *medium)
+IOReturn WiFiHpDV5Intel5XXXWithButton::selectMedium(const IONetworkMedium *medium)
 {
     setSelectedMedium(medium);
     return kIOReturnSuccess;
 }
 
-void AirportItlwm::stop(IOService *provider)
+void WiFiHpDV5Intel5XXXWithButton::stop(IOService *provider)
 {
     XYLog("%s\n", __FUNCTION__);
     struct _ifnet *ifp = &fHalService->get80211Controller()->ic_ac.ac_if;
     super::stop(provider);
+#ifdef DV5_LION
+    if (scanSource) {
+        scanSource->cancelTimeout();
+        scanSource->disable();
+    }
+#endif
     disableAdapter(fNetIf);
     setLinkStatus(kIONetworkLinkValid);
     fHalService->detach(pciNub);
@@ -502,7 +514,7 @@ void AirportItlwm::stop(IOService *provider)
     releaseAll();
 }
 
-bool AirportItlwm::
+bool WiFiHpDV5Intel5XXXWithButton::
 setLinkStatus(UInt32 status, const IONetworkMedium * activeMedium, UInt64 speed, OSData * data)
 {
     struct _ifnet *ifq = &fHalService->get80211Controller()->ic_ac.ac_if;
@@ -530,18 +542,22 @@ setLinkStatus(UInt32 status, const IONetworkMedium * activeMedium, UInt64 speed,
     return ret;
 }
 
-IOReturn AirportItlwm::
+IOReturn WiFiHpDV5Intel5XXXWithButton::
 setLinkStateGated(OSObject *target, void *arg0, void *arg1, void *arg2, void *arg3)
 {
-    AirportItlwm *that = OSDynamicCast(AirportItlwm, target);
+    WiFiHpDV5Intel5XXXWithButton *that = OSDynamicCast(WiFiHpDV5Intel5XXXWithButton, target);
     IO80211Interface *interface = that ? that->getNetworkInterface() : NULL;
     if (!interface)
         return kIOReturnNotReady;
+#ifdef DV5_LION
+    return interface->setLinkState((IO80211LinkState)(uintptr_t)arg0, (unsigned int)(uintptr_t)arg1)
+#else
     return interface->setLinkState((IO80211LinkState)(uintptr_t)arg0, (unsigned long)arg1)
+#endif
         ? kIOReturnSuccess : kIOReturnError;
 }
 
-void AirportItlwm::releaseAll()
+void WiFiHpDV5Intel5XXXWithButton::releaseAll()
 {
     if (fHalService) {
         fHalService->release();
@@ -575,7 +591,7 @@ void AirportItlwm::releaseAll()
     unregistPM();
 }
 
-void AirportItlwm::free()
+void WiFiHpDV5Intel5XXXWithButton::free()
 {
     XYLog("%s\n", __FUNCTION__);
     if (fHalService != NULL) {
@@ -585,7 +601,7 @@ void AirportItlwm::free()
     super::free();
 }
 
-IOReturn AirportItlwm::enable(IONetworkInterface *netif)
+IOReturn WiFiHpDV5Intel5XXXWithButton::enable(IONetworkInterface *netif)
 {
     XYLog("%s\n", __PRETTY_FUNCTION__);
     super::enable(netif);
@@ -595,7 +611,7 @@ IOReturn AirportItlwm::enable(IONetworkInterface *netif)
     return kIOReturnSuccess;
 }
 
-IOReturn AirportItlwm::disable(IONetworkInterface *netif)
+IOReturn WiFiHpDV5Intel5XXXWithButton::disable(IONetworkInterface *netif)
 {
     XYLog("%s\n", __PRETTY_FUNCTION__);
     super::disable(netif);
@@ -603,7 +619,7 @@ IOReturn AirportItlwm::disable(IONetworkInterface *netif)
     return kIOReturnSuccess;
 }
 
-IOReturn AirportItlwm::enableAdapter(IONetworkInterface *netif)
+IOReturn WiFiHpDV5Intel5XXXWithButton::enableAdapter(IONetworkInterface *netif)
 {
     if (!netif || !fHalService || !watchdogTimer)
         return kIOReturnNotReady;
@@ -615,7 +631,7 @@ IOReturn AirportItlwm::enableAdapter(IONetworkInterface *netif)
     return kIOReturnSuccess;
 }
 
-void AirportItlwm::disableAdapter(IONetworkInterface *netif)
+void WiFiHpDV5Intel5XXXWithButton::disableAdapter(IONetworkInterface *netif)
 {
     if (watchdogTimer) {
         watchdogTimer->cancelTimeout();
@@ -625,7 +641,7 @@ void AirportItlwm::disableAdapter(IONetworkInterface *netif)
         fHalService->disable(netif);
 }
 
-IOReturn AirportItlwm::getHardwareAddress(IOEthernetAddress *addrP)
+IOReturn WiFiHpDV5Intel5XXXWithButton::getHardwareAddress(IOEthernetAddress *addrP)
 {
     if (IEEE80211_ADDR_EQ(etheranyaddr, fHalService->get80211Controller()->ic_myaddr))
         return kIOReturnError;
@@ -635,7 +651,7 @@ IOReturn AirportItlwm::getHardwareAddress(IOEthernetAddress *addrP)
     }
 }
 
-IOReturn AirportItlwm::setHardwareAddress(const IOEthernetAddress *addrP)
+IOReturn WiFiHpDV5Intel5XXXWithButton::setHardwareAddress(const IOEthernetAddress *addrP)
 {
     if (!fNetIf || !addrP)
         return kIOReturnError;
@@ -647,14 +663,14 @@ IOReturn AirportItlwm::setHardwareAddress(const IOEthernetAddress *addrP)
     return kIOReturnSuccess;
 }
 
-IOReturn AirportItlwm::getHardwareAddressForInterface(
+IOReturn WiFiHpDV5Intel5XXXWithButton::getHardwareAddressForInterface(
                                                IO80211Interface *netif, IOEthernetAddress *addr)
 {
     return getHardwareAddress(addr);
 }
 
 #ifdef __PRIVATE_SPI__
-IOReturn AirportItlwm::outputStart(IONetworkInterface *interface, IOOptionBits options)
+IOReturn WiFiHpDV5Intel5XXXWithButton::outputStart(IONetworkInterface *interface, IOOptionBits options)
 {
     struct _ifnet *ifp = &fHalService->get80211Controller()->ic_ac.ac_if;
     mbuf_t m = NULL;
@@ -669,7 +685,7 @@ IOReturn AirportItlwm::outputStart(IONetworkInterface *interface, IOOptionBits o
 }
 #endif
 
-UInt32 AirportItlwm::outputPacket(mbuf_t m, void *param)
+UInt32 WiFiHpDV5Intel5XXXWithButton::outputPacket(mbuf_t m, void *param)
 {
 //    XYLog("%s\n", __FUNCTION__);
     IOReturn ret = kIOReturnOutputSuccess;
@@ -704,33 +720,49 @@ UInt32 AirportItlwm::outputPacket(mbuf_t m, void *param)
     return ret;
 }
 
-UInt32 AirportItlwm::getFeatures() const
+UInt32 WiFiHpDV5Intel5XXXWithButton::getFeatures() const
 {
     return fHalService->getDriverInfo()->supportedFeatures();
 }
 
-IOReturn AirportItlwm::setPromiscuousMode(IOEnetPromiscuousMode mode)
+IOReturn WiFiHpDV5Intel5XXXWithButton::setPromiscuousMode(IOEnetPromiscuousMode mode)
 {
     return kIOReturnSuccess;
 }
 
-IOReturn AirportItlwm::setMulticastMode(IOEnetMulticastMode mode)
+IOReturn WiFiHpDV5Intel5XXXWithButton::setMulticastMode(IOEnetMulticastMode mode)
 {
     return kIOReturnSuccess;
 }
 
-IOReturn AirportItlwm::setMulticastList(IOEthernetAddress* addr, UInt32 len)
+IOReturn WiFiHpDV5Intel5XXXWithButton::setMulticastList(IOEthernetAddress* addr, UInt32 len)
 {
     return fHalService->getDriverController()->setMulticastList(addr, len);
 }
 
-SInt32 AirportItlwm::monitorModeSetEnabled(
+#ifdef DV5_LION
+/* Virtual (P2P) interfaces are not supported by this station-only driver. */
+SInt32 WiFiHpDV5Intel5XXXWithButton::
+apple80211VirtualRequest(unsigned int request_type, int request_number,
+                         IO80211VirtualInterface *interface, void *data)
+{
+    return kIOReturnUnsupported;
+}
+
+bool WiFiHpDV5Intel5XXXWithButton::
+useAppleRSNSupplicant(IO80211VirtualInterface *interface)
+{
+    return false;
+}
+#endif
+
+SInt32 WiFiHpDV5Intel5XXXWithButton::monitorModeSetEnabled(
                                     IO80211Interface *interface, bool enabled, UInt32 dlt)
 {
     return kIOReturnSuccess;
 }
 
-bool AirportItlwm::
+bool WiFiHpDV5Intel5XXXWithButton::
 useAppleRSNSupplicant(IO80211Interface *interface)
 {
 #ifdef USE_APPLE_SUPPLICANT
@@ -740,7 +772,7 @@ useAppleRSNSupplicant(IO80211Interface *interface)
 #endif
 }
 
-IOReturn AirportItlwm::getPacketFilters(const OSSymbol *group, UInt32 *filters) const
+IOReturn WiFiHpDV5Intel5XXXWithButton::getPacketFilters(const OSSymbol *group, UInt32 *filters) const
 {
     IOReturn    rtn = kIOReturnSuccess;
     if (group == gIOEthernetWakeOnLANFilterGroup && magicPacketSupported)
@@ -752,10 +784,10 @@ IOReturn AirportItlwm::getPacketFilters(const OSSymbol *group, UInt32 *filters) 
     return rtn;
 }
 
-IOReturn AirportItlwm::
+IOReturn WiFiHpDV5Intel5XXXWithButton::
 tsleepHandler(OSObject* owner, void* arg0, void* arg1, void* arg2, void* arg3)
 {
-    AirportItlwm* dev = OSDynamicCast(AirportItlwm, owner);
+    WiFiHpDV5Intel5XXXWithButton* dev = OSDynamicCast(WiFiHpDV5Intel5XXXWithButton, owner);
     if (dev == 0)
         return kIOReturnError;
     
@@ -780,7 +812,7 @@ static IOPMPowerState powerStateArray[kPowerStateCount] =
     {1, kIOPMDeviceUsable, kIOPMPowerOn, kIOPMPowerOn, 0, 0, 0, 0, 0, 0, 0, 0}
 };
 
-void AirportItlwm::unregistPM()
+void WiFiHpDV5Intel5XXXWithButton::unregistPM()
 {
     if (powerOffThreadCall) {
         thread_call_free(powerOffThreadCall);
@@ -792,7 +824,7 @@ void AirportItlwm::unregistPM()
     }
 }
 
-IOReturn AirportItlwm::setPowerState(unsigned long powerStateOrdinal, IOService *policyMaker)
+IOReturn WiFiHpDV5Intel5XXXWithButton::setPowerState(unsigned long powerStateOrdinal, IOService *policyMaker)
 {
     IOReturn result = IOPMAckImplied;
     
@@ -826,7 +858,7 @@ IOReturn AirportItlwm::setPowerState(unsigned long powerStateOrdinal, IOService 
     return result;
 }
 
-IOReturn AirportItlwm::setWakeOnMagicPacket(bool active)
+IOReturn WiFiHpDV5Intel5XXXWithButton::setWakeOnMagicPacket(bool active)
 {
     magicPacketEnabled = active;
     return kIOReturnSuccess;
@@ -835,7 +867,7 @@ IOReturn AirportItlwm::setWakeOnMagicPacket(bool active)
 static void handleSetPowerStateOff(thread_call_param_t param0,
                              thread_call_param_t param1)
 {
-    AirportItlwm *self = (AirportItlwm *)param0;
+    WiFiHpDV5Intel5XXXWithButton *self = (WiFiHpDV5Intel5XXXWithButton *)param0;
 
     if (param1 == 0)
     {
@@ -853,7 +885,7 @@ static void handleSetPowerStateOff(thread_call_param_t param0,
 static void handleSetPowerStateOn(thread_call_param_t param0,
                             thread_call_param_t param1)
 {
-    AirportItlwm *self = (AirportItlwm *) param0;
+    WiFiHpDV5Intel5XXXWithButton *self = (WiFiHpDV5Intel5XXXWithButton *) param0;
 
     if (param1 == 0)
     {
@@ -868,7 +900,7 @@ static void handleSetPowerStateOn(thread_call_param_t param0,
     }
 }
 
-IOReturn AirportItlwm::registerWithPolicyMaker(IOService *policyMaker)
+IOReturn WiFiHpDV5Intel5XXXWithButton::registerWithPolicyMaker(IOService *policyMaker)
 {
     IOReturn ret;
     
@@ -887,7 +919,7 @@ IOReturn AirportItlwm::registerWithPolicyMaker(IOService *policyMaker)
     return ret;
 }
 
-void AirportItlwm::setPowerStateOff()
+void WiFiHpDV5Intel5XXXWithButton::setPowerStateOff()
 {
     XYLog("%s\n", __FUNCTION__);
     pmPowerState = kPowerStateOff;
@@ -895,34 +927,36 @@ void AirportItlwm::setPowerStateOff()
     pmPolicyMaker->acknowledgeSetPowerState();
 }
 
-void AirportItlwm::setPowerStateOn()
+void WiFiHpDV5Intel5XXXWithButton::setPowerStateOn()
 {
     XYLog("%s\n", __FUNCTION__);
     pmPowerState = kPowerStateOn;
     pmPolicyMaker->acknowledgeSetPowerState();
 }
 
-int AirportItlwm::
+#ifndef DV5_LION
+int WiFiHpDV5Intel5XXXWithButton::
 outputRaw80211Packet(IO80211Interface *interface, mbuf_t m)
 {
     XYLog("%s len=%zu\n", __FUNCTION__, mbuf_len(m));
     freePacket(m);
     return kIOReturnOutputDropped;
 }
+#endif
 
-UInt32 AirportItlwm::
+UInt32 WiFiHpDV5Intel5XXXWithButton::
 hardwareOutputQueueDepth(IO80211Interface *interface)
 {
     return 0;
 }
 
-SInt32 AirportItlwm::
+SInt32 WiFiHpDV5Intel5XXXWithButton::
 performCountryCodeOperation(IO80211Interface *interface, IO80211CountryCodeOp op)
 {
     return 0;
 }
 
-SInt32 AirportItlwm::
+SInt32 WiFiHpDV5Intel5XXXWithButton::
 stopDMA()
 {
     if (fNetIf)
@@ -930,7 +964,7 @@ stopDMA()
     return 0;
 }
 
-SInt32 AirportItlwm::
+SInt32 WiFiHpDV5Intel5XXXWithButton::
 enableFeature(IO80211FeatureCode code, void *data)
 {
     if (code == kIO80211Feature80211n) {

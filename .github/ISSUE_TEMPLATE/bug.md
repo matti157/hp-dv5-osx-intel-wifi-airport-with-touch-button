@@ -1,22 +1,22 @@
 ---
 name: Bug report
-about: Report a reproducible problem on a safely recoverable installation
+about: Report a problem you can reproduce
 title: ''
 labels: bug
 assignees: ''
 ---
 
-## Environment
+## Your system
 - Laptop model:
-- Intel PCI ID and subsystem:
-- OS X version/build and kernel architecture:
-- Project release / bundle version:
-- Boot-loaded or manually loaded:
+- Intel card PCI ID and subsystem:
+- OS X version and build, and `uname -m`:
+- Driver version:
+- Loaded at boot or by hand:
 
-## Steps and observed behavior
-Include whether you used the AirPort menu or Network Preferences. Distinguish LED color, radio power, association, DHCP and real wireless traffic.
+## What happens
+Steps to reproduce, and whether you used the AirPort menu or Network Preferences. Tell apart: light color, radio on or off, joined network, IP address, real traffic.
 
-## Expected behavior
+## What you expected
 
-## Minimal redacted diagnostics
-Do not attach passwords, keys, full kernel logs, disk images or Apple system files. Older debug logs may contain key fragments; review every line before sharing.
+## Logs
+Only the few relevant lines. Remove personal data first: see [CONTRIBUTING](https://github.com/matti157/hp-dv5-osx-intel-wifi-airport-with-touch-button/blob/main/CONTRIBUTING.md#bug-reports).

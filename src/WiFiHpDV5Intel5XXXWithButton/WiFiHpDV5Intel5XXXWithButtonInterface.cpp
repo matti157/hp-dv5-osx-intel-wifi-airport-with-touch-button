@@ -1,25 +1,25 @@
 /* Snow Leopard / HP dv5 adaptation by matti157, 2026-12-12.
  * Original authors and licenses are retained below. */
 //
-//  AirportItlwmInterface.cpp
-//  AirportItlwm
+//  WiFiHpDV5Intel5XXXWithButtonInterface.cpp
+//  WiFiHpDV5Intel5XXXWithButton
 //
 //  Created by qcwap on 2020/9/7.
 //  Copyright © 2020 钟先耀. All rights reserved.
 //
 
-#include "AirportItlwmInterface.hpp"
+#include "WiFiHpDV5Intel5XXXWithButtonInterface.hpp"
 
 #define super IO80211Interface
-OSDefineMetaClassAndStructors(AirportItlwmInterface, IO80211Interface);
+OSDefineMetaClassAndStructors(WiFiHpDV5Intel5XXXWithButtonInterface, IO80211Interface);
 
-bool AirportItlwmInterface::
+bool WiFiHpDV5Intel5XXXWithButtonInterface::
 init(IO80211Controller *controller)
 {
     return super::init(controller);
 }
 
-UInt32 AirportItlwmInterface::
+UInt32 WiFiHpDV5Intel5XXXWithButtonInterface::
 inputPacket(mbuf_t packet, UInt32 length, IOOptionBits options, void *param)
 {
     ether_header_t *eh;

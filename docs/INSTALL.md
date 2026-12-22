@@ -1,45 +1,57 @@
-# Installation and recovery — Snow Leopard 10.6.8 only
+# Install and recovery
 
-## Before changing anything
+The short version is in the [README](../README.md#install). This page covers what to check, what the installer does and how to recover.
 
-You need an already working OS X 10.6.8 installation booting an **x86_64 kernel**, the tested Intel 5100 PCI ID `8086:4237`, administrator access, a working wired connection and a recovery boot method you have actually tested. This guide does not install OS X or a bootloader. This kernel extension is not validated on other HP GPIO layouts.
+## Before you start
 
-Back up your system. Download the release archive and its SHA256SUMS from this repository's releases. In Terminal, change into the download folder. Check the SHA-256 using Snow Leopard's `shasum -a 256` and compare it exactly with the published value. A checksum verifies matching bytes, not publisher identity or kernel safety. Extract the archive only after comparison; the result should contain `AirportItlwm.kext/Contents/Info.plist` and `Contents/MacOS/AirportItlwm`.
+⚠️ A kernel extension runs inside the kernel. A wrong one can cause a kernel panic. Before you install:
 
-The supplied screenshots show an interface named en1; **your interface name may differ**. Do not assume en1 before checking `networksetup -listallhardwareports`.
+- back up your system;
+- have a recovery boot method that you have actually tested;
+- keep a working wired connection and an administrator account;
+- check that no boot loader or `/Extra/Extensions` folder injects another driver for this card. The installer does not look there.
 
-Check your environment:
+Then check your machine against the [compatibility table](../README.md#compatibility):
 
 ```bash
 sw_vers
 uname -m
 networksetup -listallhardwareports
-kextstat | grep -i itlwm
+kextstat | grep -i -e itlwm -e WiFiHpDV5
 ```
 
-Stop if the OS version is not 10.6.8, the kernel is not x86_64, the card is not the tested ID, or you do not have recovery access. Never paste passwords into this repository, an issue, a script or the kext's plist. A sudo password belongs only in the local system's password prompt.
+## What the installer does
 
-## Resolve conflicts without deleting drivers
-
-Only one itlwm/AirportItlwm implementation may control the card. Inspect your bootloader's injected kexts as well as `/System/Library/Extensions`. Keep a backup of each existing driver **outside active extension directories**. Do not assume a bootloader's automatic injection-detection option prevents duplicate loading. Do not delete original drivers or edit the EFI/boot sectors to install this release.
-
-The commands below assume no previous AirportItlwm bundle already occupies the destination. If one exists, stop and preserve it in your backup first; do not merge bundles or overwrite it blindly.
-
-## Install deliberately
-
-Run from the folder containing the extracted bundle. These commands modify the system and require administrator authorization:
+`sh scripts/install.sh` uses the kext in `dist/`. You can also pass the path of a kext:
 
 ```bash
-sudo cp -R AirportItlwm.kext /System/Library/Extensions/AirportItlwm.kext
-sudo chown -R root:wheel /System/Library/Extensions/AirportItlwm.kext
-sudo chmod -R 755 /System/Library/Extensions/AirportItlwm.kext
-sudo chmod 644 /System/Library/Extensions/AirportItlwm.kext/Contents/Info.plist
-sudo kextutil -n -t /System/Library/Extensions/AirportItlwm.kext
+sh scripts/install.sh /path/to/WiFiHpDV5Intel5XXXWithButton.kext
 ```
 
-Do not reboot blindly if validation reports errors for this driver. Preserve the error text after redacting personal information and use the rollback section. Unrelated existing-kext warnings are not proof that this kext failed; check command exit status and the specific bundle named.
+It asks for no confirmation, only for your sudo password. It:
 
-If validation passes, rebuild Snow Leopard's caches:
+1. picks the build for your OS version;
+2. checks a temporary copy with `kextutil -n -t` and stops without changes if the check fails;
+3. creates `~/wifi-kext-backup-DATE/` and copies the kernel cache and network settings there;
+4. moves every kext in `/System/Library/Extensions` that matches this card into that folder;
+5. installs the new kext and rebuilds the caches.
+
+The script has been run on 10.7.5. It has not been run on 10.6.8.
+
+## Manual install
+
+Move any conflicting driver out of the extension folders first. ⚠️ Use the build for your system. On Lion, `kextutil` rejects the Snow Leopard kext because some symbols are defined twice. Then:
+
+```bash
+sudo cp -R WiFiHpDV5Intel5XXXWithButton.kext /System/Library/Extensions/
+cd /System/Library/Extensions
+sudo chown -R root:wheel WiFiHpDV5Intel5XXXWithButton.kext
+sudo chmod -R 755 WiFiHpDV5Intel5XXXWithButton.kext
+sudo chmod 644 WiFiHpDV5Intel5XXXWithButton.kext/Contents/Info.plist
+sudo kextutil -n -t WiFiHpDV5Intel5XXXWithButton.kext
+```
+
+If the check reports errors for this kext, do not restart. Otherwise rebuild the caches and restart. On 10.6.8:
 
 ```bash
 sudo touch /System/Library/Extensions
@@ -47,28 +59,21 @@ sudo kextcache -system-mkext
 sudo kextcache -system-caches
 ```
 
-Wait for both commands to finish. Keep recovery available, then restart normally. This project does not require a new EFI patch, OS installation or disk formatting.
+On 10.7.5, use `-system-prelinked-kernel` instead of `-system-mkext`.
 
-## Verify after restart
+## Check that it works
 
 ```bash
-kextstat | grep com.dv5.AirportItlwm
+kextstat | grep com.dv5.WiFiHpDV5Intel5XXXWithButton
 networksetup -listallhardwareports
 ```
 
-Expect one `com.dv5.AirportItlwm` and an AirPort hardware port. Open System Preferences → Network. If no AirPort service exists, add a service using the `+` button, choose the AirPort interface and apply. Preserve existing Ethernet services. Select a WPA2 Personal network using OS X's UI and enter its password there, never in the kext.
+You should see the kext and an AirPort (Wi-Fi) port. Its name (`en1` or other) can differ. If there is no service for it, add one in System Preferences → Network with the `+` button. Join your network, unplug Ethernet and test the connection.
 
-Confirm an IP address is assigned and test traffic through the actual wireless interface. A successful browser request while Ethernet is attached alone does not prove Wi-Fi works. Where available, use `ping -b INTERFACE` with your verified interface name and a reachable address on your own network. Check physical off → red/amber and on → blue; blue means radio on, not necessarily connected. Sleep/wake and other security modes are not certified.
+## Rollback
 
-## Rollback without deleting anything
+First remove the new kext with the commands in [Go back](../README.md#go-back).
 
-If OS X still boots, use Terminal. Preserve the installed bundle outside `/System/Library/Extensions` and all bootloader injection directories. Choose a new, empty backup directory so no existing backup is overwritten. For example:
+To restore an earlier driver, open the newest `~/wifi-kext-backup-DATE/` folder. `moved.txt` lists the original paths. The first one is in subfolder `1`, the second in `2`, and so on. Move each back with `sudo mv`, then rebuild the caches again.
 
-```bash
-mkdir "$HOME/AirportItlwm-recovery-1"
-sudo mv /System/Library/Extensions/AirportItlwm.kext "$HOME/AirportItlwm-recovery-1/"
-```
-
-Restore your previous working driver from your own backup if applicable, with its original permissions. Rebuild both caches as above and restart. Do not install both drivers together. If your system cannot boot, use your previously tested recovery boot method to move the new bundle out of the target volume's active extension directory and restore the previous configuration. Target volume names vary: do not copy commands naming an arbitrary disk/partition, and never format or erase a volume for this rollback.
-
-Do not post full kernel logs: older experimental driver builds may have logged fragments of keys. Redact SSIDs, BSSIDs, MAC/IP addresses and account names from diagnostics and screenshots.
+If the system does not boot, use your recovery method to move the new kext out of `/System/Library/Extensions` on that volume. You do not need to format or erase anything.

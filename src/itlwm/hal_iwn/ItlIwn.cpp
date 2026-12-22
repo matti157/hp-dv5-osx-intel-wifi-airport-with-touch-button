@@ -130,6 +130,10 @@ detach(IOPCIDevice *device)
     struct _ifnet *ifp = &com.sc_ic.ic_ac.ac_if;
     struct iwn_softc *sc = &com;
     
+#ifdef DV5_LION
+    if (sc->sc_ih)
+        sc->sc_ih->disable();
+#endif
     for (int txq_i = 0; txq_i < nitems(sc->txq); txq_i++)
         iwn_free_tx_ring(sc, &sc->txq[txq_i]);
     iwn_free_rx_ring(sc, &sc->rxq);
@@ -151,6 +155,16 @@ releaseAll()
         timeout_del(&com.calib_to);
         timeout_free(&com.calib_to);
     }
+#ifdef DV5_LION
+    /* iwn installs its own MSI source in sc_ih (not com.ih->intr): it must go before unload */
+    if (com.sc_ih) {
+        com.sc_ih->disable();
+        if (pci.workloop)
+            pci.workloop->removeEventSource(com.sc_ih);
+        com.sc_ih->release();
+        com.sc_ih = NULL;
+    }
+#endif
     if (intrHandler) {
         if (intrHandler->intr && intrHandler->workloop) {
 //            intrHandler->intr->disable();

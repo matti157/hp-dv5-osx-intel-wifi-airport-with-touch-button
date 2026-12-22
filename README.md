@@ -1,83 +1,103 @@
 # HP DV5 OSX Kext for integrated Intel WiFi 5XXX and integrated WiFi touch button
 
-A free, amateur, non-profit Snow Leopard port of **AirportItlwm**, based on OpenIntelWireless itlwm and OpenBSD wireless code. It lets the original HP Intel Wi-Fi Link 5100 AGN appear in OS X as an **AirPort interface**, and supports the HP dv5's original wireless touch button with **blue (radio on) / red–amber (radio off)** indication.
-
-> Release target: **1.0.1 — Mac OS X Snow Leopard 10.6.8, x86_64 only.** Tested on an **HP Pavilion dv5-1170el**, with its original HP Intel 5100 AGN (PCI `8086:4237`). This is not a universal Wi-Fi driver. Read the compatibility and safety sections before installation.
+`WiFiHpDV5Intel5XXXWithButton` makes the Intel Wi-Fi 5100 in an HP Pavilion dv5 work as a normal AirPort card on Snow Leopard and Lion. The laptop's wireless touch button works too, with its blue (on) and amber (off) light.
 
 ![AirPort in Snow Leopard Network Preferences](docs/images/Network.png)
 
-*User-provided screenshot: OS X recognizes the interface as AirPort. It is intentionally shown on but not associated.*
+## Compatibility
 
-![Intel Wi-Fi reported by System Profiler](docs/images/Details.png)
+Tested hardware: HP Pavilion dv5-1170el with its original Intel 5100 AGN (PCI `8086:4237`), 64-bit kernel only.
 
-*User-provided screenshot: AirPort Extreme interface, Intel firmware iwn-5000 and 802.11 a/b/g/n capabilities. Reported capabilities are not a certification of every channel or feature.*
+| System | Build folder | Status of 2.0.0 |
+| --- | --- | --- |
+| Mac OS X Snow Leopard 10.6.8 | `dist/SnowLeopard-10.6.8/` | 🧪 Not retested. Apart from the new names and the link step, it is the tested 1.0.1 code. |
+| OS X Lion 10.7.5 | `dist/Lion-10.7.5/` | ✅ Tested: WPA2 on 5 GHz, reconnection after a restart, touch button and light. |
 
-## What works on the tested machine
+The `dist/` folders are in the release zip. A source checkout gets them when you build.
 
-- AirPort recognition in Network Preferences, the menu bar and System Profiler; no HeliPort required.
-- WPA2 Personal association, DHCP and real traffic over the wireless interface.
-- Loading at boot from `/System/Library/Extensions` with Snow Leopard's extension cache.
-- Physical touch-button radio off/on and blue ↔ red/amber indication.
-- Rapid physical radio toggles: the driver stops the old running state before scheduling reinitialization.
-- Explicit disconnect or software radio off clears the driver's volatile network selection and derived WPA key. OS X may still reconnect using its own saved network settings.
+## Install
 
-## Compatibility — please read this first
+⚠️ Read [before you start](docs/INSTALL.md#before-you-start) first.
 
-| Target | Status |
+1. Download `WiFiHpDV5Intel5XXXWithButton-2.0.0.zip` from the [2.0.0 release](https://github.com/matti157/hp-dv5-osx-intel-wifi-airport-with-touch-button/releases/tag/v2.0.0) and unzip it.
+2. On the Mac, open Terminal in the unzipped folder and run the installer. It picks the build that matches your system:
+   ```bash
+   sh scripts/install.sh
+   ```
+3. Restart, then pick your network from the AirPort (Wi-Fi) menu.
+
+You can also [build the kext from source](docs/BUILD.md) and then run the same installer.
+
+## Go back
+
+```bash
+sudo mv /System/Library/Extensions/WiFiHpDV5Intel5XXXWithButton.kext ~/
+sudo touch /System/Library/Extensions
+```
+
+Rebuild the kernel cache with the line for your system, then the other caches:
+
+```bash
+sudo kextcache -system-mkext               # Snow Leopard 10.6.8
+```
+```bash
+sudo kextcache -system-prelinked-kernel    # Lion 10.7.5
+```
+```bash
+sudo kextcache -system-caches
+```
+
+Restart. To restore an earlier driver, see [rollback](docs/INSTALL.md#rollback).
+
+## What works
+
+| Feature | Tested on |
 | --- | --- |
-| HP Pavilion dv5-1170el + original HP Intel 5100 AGN, PCI 8086:4237 | Hardware-tested on OS X 10.6.8 x86_64 |
-| Other Intel 5XXX adapters | **HYPOTHESIS / experimental expansion target**, not tested or enabled by the supplied plist |
-| Other HP dv5 models or HP laptops with a similar touch button | Not tested; visually similar buttons do not prove identical GPIO wiring |
-| OS X Lion 10.7.x | **Planned work in progress; no Lion build or compatibility claim** |
-| 32-bit kernel, other OS X versions, WPA3, AWDL/AirDrop | Not supported or not tested by this release |
+| WPA2 Personal, DHCP, real traffic | 10.6.8 and 10.7.5 |
+| Loading at boot | 10.6.8 and 10.7.5 |
+| Touch button and its light | 10.6.8 and 10.7.5 |
+| Network Preferences, menu bar, System Profiler | 10.6.8 |
+| 5 GHz, reconnection after restart | 10.7.5 |
 
-The upstream `iwn` backend and the included `iwn-5000` / `iwn-5150` firmware provide a basis for investigating the Intel 5XXX family. **The current release only matches PCI 8086:4237.** Adding other PCI IDs requires validation, not simply editing the plist. In particular, the HP GPIO code uses fixed platform I/O addresses and must not be assumed safe on unrelated machines.
+All results for 10.7.5 were confirmed with 2.0.0. Results for 10.6.8 refer to the code before the rename.
 
-### Release status
+Known limits:
 
-**Stable release for the tested HP Pavilion dv5-1170el / Intel 5100 / Snow Leopard 10.6.8 x86_64 configuration.** The cleaned release was loaded and verified on the original laptop: AirPort/WPA2 connectivity, wireless traffic and the physical touch-button off/on color cycle all passed. This is hardware validation on one configuration, not a guarantee for other adapters, laptops or all network environments.
+- Only PCI `8086:4237` is matched. Other Intel 5XXX cards are untested. Do not add their IDs to a plist without validating them.
+- No WPA3, no AWDL/AirDrop, no 32-bit kernel, no other OS X versions.
+- Sleep/wake and unloading the driver are not tested.
+- On Lion, hidden networks are not searched.
 
-## Download and install
+## The touch button
 
-Use the **latest 1.0.1 release asset**, not an upstream modern-macOS AirportItlwm release. The tested prebuilt bundle retains upstream version `2.3.0` / `2.3.0-sl`; **1.0.1 is this project's release number**, not a claim that the upstream driver was originally written here.
+On the dv5, the laptop itself switches the radio when you touch the button. The driver notices this and sets the light: blue means the radio is on, not that you are connected. ⚠️ The light uses fixed hardware addresses, so do not use this kext on other laptops without [checking them](docs/ARCHITECTURE.md#touch-button).
 
-Read [Installation and recovery](docs/INSTALL.md) in full before changing the system. A kernel extension runs inside the kernel: incorrect ABI, hardware assumptions or conflicts can cause a kernel panic. Keep a working recovery/boot method and an Ethernet connection available. Never install it together with another itlwm/AirportItlwm driver for the same adapter.
+## Documentation
 
-## Build it yourself
+- [Install and recovery](docs/INSTALL.md)
+- [Build from source](docs/BUILD.md)
+- [Architecture and touch button](docs/ARCHITECTURE.md)
+- [Lion porting notes](docs/PORTING-LION.md)
+- [Contributing and bug reports](CONTRIBUTING.md)
+- [Changelog](CHANGELOG.md), [modifications](MODIFICATIONS.md), [third-party code and firmware](docs/THIRD_PARTY.md)
 
-[The build guide](docs/BUILD.md) explains the two-stage build actually used: LLVM clang on Linux produces x86_64 Mach-O objects; Xcode 4.2 with Apple's 10.6 SDK on OS X links the kernel extension. A modern Linux linker is not a substitute for Apple's `ld -kext`. No proprietary Apple SDK, operating-system image, Apple kext or password is included.
+## Credits
 
-## How the HP wireless touch button works
+This is an adaptation, not a driver written from scratch.
 
-The touch button is not an ordinary keyboard key and its color is **not simply the Intel card's activity LED**. On the tested dv5, HP's embedded controller / BIOS toggles the physical wireless-disable state. Intel reports the change through the `RF_TOGGLED` interrupt and the RF-kill bit in `GP_CNTRL`.
+- [OpenIntelWireless / itlwm](https://github.com/OpenIntelWireless/itlwm), especially zxystd and pigworlds: the IO80211 (AirPort) front end, compatibility layer and Intel driver port.
+- [OpenBSD](https://github.com/openbsd/src): `iwn`, net80211 and cryptography, with authors credited in the sources.
+- [Voodoo80211](https://github.com/mercurysquad/Voodoo80211) by Prashant Vaibhav: base of the IO80211 headers, with Apple notices retained.
+- [MacKernelSDK](https://github.com/acidanthera/MacKernelSDK) (Acidanthera): kernel headers.
+- [Intel](https://www.intel.com/content/www/us/en/support/articles/000005511/wireless.html): hardware and firmware.
+- [Apple Open Source](https://opensource.apple.com/): Darwin/XNU interfaces.
+- [Linux hp-wmi](https://github.com/torvalds/linux/blob/master/drivers/platform/x86/hp/hp-wmi.c): reference for HP wireless terms.
+- Mattia (`matti157`): integration, testing on the dv5 and release, developed with AI coding tools.
 
-The panel's bicolor indicator needs an additional HP-platform action: **GPIO24 must be configured as GPIO output**, rather than left in its native/input configuration. The port saves the original GPIO registers and performs read-modify-write operations at I/O ports `0x500`, `0x504`, and `0x50c`, changing only bit 24 during normal radio control. The output follows the physical RF state, giving blue when enabled and red/amber when disabled. Saved registers are restored when the driver stops.
+## License and legal
 
-Rapid touches exposed a second problem: reinitialization could run while the previous interface still had `IFF_RUNNING`, so it would skip the final radio-on initialization. The fix stops that active state first and then schedules init when the final RF state is on. A blue light therefore means **radio enabled**, not necessarily associated or connected to the Internet.
+A free, amateur, non-profit project, supplied as is, without warranty. Intel, Apple, HP and other named companies are not involved and do not sponsor or endorse it. Their names only identify hardware and software.
 
-HP WMI `GWLS` is used to inspect the WLAN software state; `SWLS(0x0101)` can restore software enable when necessary. This is distinct from driving the panel color. The driver does **not** use `GBBS/NQLB`, an SMI experiment, or the Intel LED register `0x94` to implement color changes.
+Source files keep their own licenses and copyright notices; see [LICENSE](LICENSE) and [third-party code](docs/THIRD_PARTY.md). The included Intel firmware is Intel's copyright and may be redistributed only unmodified, under [Intel's terms](licenses/Intel-firmware.txt).
 
-This information may help owners of other HP laptops with similar panels, but **the GPIO number, base address and wiring must be verified on each platform**. Do not run this GPIO code on an arbitrary HP laptop just because the button looks the same. Further details: [Architecture and port notes](docs/ARCHITECTURE.md).
-
-## Contributing
-
-See [CONTRIBUTING.md](CONTRIBUTING.md). Reports from other 5XXX devices are welcome, but must include PCI ID, exact OS version, kernel architecture and whether the device was actually loaded. Never attach passwords, unredacted kernel logs, network profiles or operating-system images.
-
-## Legal and project status
-
-This is an independent hobby project supplied **as is, without warranty**. Intel, Apple, HP and other named companies are **not involved, do not sponsor it, and do not endorse it**. Their names and trademarks identify hardware, software and compatibility targets only.
-
-Obtain OS X, and all paid software legally, purchasing licenses where required, and follow their applicable license terms and hardware restrictions. This project does not supply Apple software or grant permission to use it on hardware prohibited by its license. A purchased copy does not by itself remove those restrictions.
-
-Upstream source licenses and copyright notices are retained. Intel firmware is copyright Intel, not project-authored open-source code: redistribution of the **unmodified binary** is subject to [Intel's full terms](licenses/Intel-firmware.txt), including notice, no endorsement and no reverse engineering conditions, and a limited patent grant. Do not describe it as public-domain or unrestricted. See [third-party provenance](docs/THIRD_PARTY.md).
-
-## Acknowledgements and sources
-
-- [OpenIntelWireless / itlwm](https://github.com/OpenIntelWireless/itlwm), especially zxystd and pigworlds: the original AirportItlwm controller, compatibility framework and Intel driver port. This project is a Snow Leopard/HP adaptation, not a driver written from scratch.
-- [OpenBSD](https://github.com/openbsd/src): `iwn`, net80211, cryptographic code and the original wireless stack, with individual authors credited in source notices.
-- [Acidanthera / MacKernelSDK](https://github.com/acidanthera/MacKernelSDK): kernel headers used for compilation.
-- [Prashant Vaibhav / Voodoo80211](https://github.com/mercurysquad/Voodoo80211): Snow Leopard IO80211 header foundation, with Apple and Voodoo80211 notices retained.
-- [Intel](https://www.intel.com/content/www/us/en/support/articles/000005511/wireless.html): wireless hardware and firmware. Firmware copies originate from the pinned OpenIntelWireless source tree; checksums and exact paths are documented.
-- [Apple Open Source](https://opensource.apple.com/): Darwin/XNU and the OS X kernel interface foundation; proprietary OS X and SDK files are not redistributed.
-- [Linux hp-wmi](https://github.com/torvalds/linux/blob/master/drivers/platform/x86/hp/hp-wmi.c): a reference for understanding HP wireless state terminology. The final panel-color mechanism was established by hardware observation, not by a claim of generic Linux-driver compatibility.
-- Mattia (`matti157`): project integration, original dv5 hardware testing and community release; development assisted by AI coding tools.
+Obtain OS X and other paid software legally and follow their license terms, including hardware restrictions. This project supplies no Apple software and grants no permission to run it on prohibited hardware.
