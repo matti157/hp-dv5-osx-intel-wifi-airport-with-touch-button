@@ -10,8 +10,8 @@ Tested hardware: HP Pavilion dv5-1170el with its original Intel 5100 AGN (PCI `8
 
 | System | Build folder | Status of 2.0.0 |
 | --- | --- | --- |
-| Mac OS X Snow Leopard 10.6.8 | `dist/SnowLeopard-10.6.8/` | 🧪 Not retested. Apart from the new names and the link step, it is the tested 1.0.1 code. |
-| OS X Lion 10.7.5 | `dist/Lion-10.7.5/` | ✅ Tested: WPA2 on 5 GHz, reconnection after a restart, touch button and light. |
+| Mac OS X Snow Leopard 10.6.8 | `dist/SnowLeopard-10.6.8/` | ✅ Tested: connection, reconnection, touch button and light, sleep and wake. |
+| OS X Lion 10.7.5 | `dist/Lion-10.7.5/` | ✅ Tested: WPA2 on 5 GHz, reconnection after a restart, touch button and light, sleep and wake. |
 
 The `dist/` folders are in the release zip. A source checkout gets them when you build.
 
@@ -56,16 +56,20 @@ Restart. To restore an earlier driver, see [rollback](docs/INSTALL.md#rollback).
 | WPA2 Personal, DHCP, real traffic | 10.6.8 and 10.7.5 |
 | Loading at boot | 10.6.8 and 10.7.5 |
 | Touch button and its light | 10.6.8 and 10.7.5 |
+| Reconnection after turning the radio off and on | 10.6.8 |
+| Wi-Fi after sleep and wake | 10.6.8 and 10.7.5 |
 | Network Preferences, menu bar, System Profiler | 10.6.8 |
 | 5 GHz, reconnection after restart | 10.7.5 |
 
-All results for 10.7.5 were confirmed with 2.0.0. Results for 10.6.8 refer to the code before the rename.
+All results were confirmed with 2.0.0 by the owner of the laptop, except Network Preferences and System Profiler on 10.6.8, which were checked with 1.0.1.
+
+Sleep works on this laptop only with a correction for [an error in the HP BIOS](https://github.com/matti157/osx-snow-leopard-on-hp-DV5/blob/main/docs/HP-BIOS-USB-SLEEP-BUG.md). It is already included in the [Snow Leopard](https://github.com/matti157/osx-snow-leopard-on-hp-DV5) and [Lion](https://github.com/matti157/osx-lion-on-hp-DV5) sticks.
 
 Known limits:
 
 - Only PCI `8086:4237` is matched. Other Intel 5XXX cards are untested. Do not add their IDs to a plist without validating them.
 - No WPA3, no AWDL/AirDrop, no 32-bit kernel, no other OS X versions.
-- Sleep/wake and unloading the driver are not tested.
+- Unloading the driver without a restart is not tested.
 - On Lion, hidden networks are not searched.
 
 ## The touch button

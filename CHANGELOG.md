@@ -10,6 +10,7 @@ Test status is in the [README](README.md#compatibility).
 - Removed unused upstream sources for modern macOS.
 - The version now counts this project's releases.
 - Upgrading: remove the earlier driver first. `install.sh` moves it to a backup folder.
+- Update, 2026-12-26: tested on Snow Leopard 10.6.8 too, sleep and wake included. The files have not changed.
 
 ## 1.0.1 — 2026-12-13
 
