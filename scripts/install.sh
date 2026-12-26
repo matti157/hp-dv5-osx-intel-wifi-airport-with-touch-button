@@ -16,7 +16,7 @@ die() { echo "ERROR: $*" >&2; exit 1; }
 
 VER=$(sw_vers -productVersion)
 case $VER in
-    10.6.8) FLAVOR=SnowLeopard-10.6.8; CACHEOPT=-system-mkext ;;
+    10.6.8) FLAVOR=SnowLeopard-10.6.8; CACHEOPT='-local-root -system-mkext' ;;
     10.7.5) FLAVOR=Lion-10.7.5; CACHEOPT=-system-prelinked-kernel ;;
     *) die "unsupported OS X version $VER (only 10.6.8 and 10.7.5)" ;;
 esac

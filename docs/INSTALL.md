@@ -55,11 +55,11 @@ If the check reports errors for this kext, do not restart. Otherwise rebuild the
 
 ```bash
 sudo touch /System/Library/Extensions
-sudo kextcache -system-mkext
+sudo kextcache -local-root -system-mkext
 sudo kextcache -system-caches
 ```
 
-On 10.7.5, use `-system-prelinked-kernel` instead of `-system-mkext`.
+On 10.7.5, use `-system-prelinked-kernel` instead of `-local-root -system-mkext`.
 
 ## Check that it works
 

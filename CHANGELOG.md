@@ -2,6 +2,10 @@
 
 Test status is in the [README](README.md#compatibility).
 
+## Unreleased
+
+- Snow Leopard: `install.sh` and the manual steps now build the startup cache with `-local-root`. Without it the cache held every installed kext, about 47 MB instead of 10. The driver itself is unchanged.
+
 ## 2.0.0 — 2026-12-22
 
 - Renamed to `WiFiHpDV5Intel5XXXWithButton`: kext, bundle identifier, classes and files.

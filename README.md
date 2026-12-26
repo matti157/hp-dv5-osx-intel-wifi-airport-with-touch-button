@@ -38,7 +38,7 @@ sudo touch /System/Library/Extensions
 Rebuild the kernel cache with the line for your system, then the other caches:
 
 ```bash
-sudo kextcache -system-mkext               # Snow Leopard 10.6.8
+sudo kextcache -local-root -system-mkext   # Snow Leopard 10.6.8
 ```
 ```bash
 sudo kextcache -system-prelinked-kernel    # Lion 10.7.5
