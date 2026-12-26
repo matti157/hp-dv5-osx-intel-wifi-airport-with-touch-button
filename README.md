@@ -19,7 +19,7 @@ The `dist/` folders are in the release zip. A source checkout gets them when you
 
 ⚠️ Read [before you start](docs/INSTALL.md#before-you-start) first.
 
-1. Download `WiFiHpDV5Intel5XXXWithButton-2.0.0.zip` from the [2.0.0 release](https://github.com/matti157/hp-dv5-osx-intel-wifi-airport-with-touch-button/releases/tag/v2.0.0) and unzip it.
+1. Download `WiFiHpDV5Intel5XXXWithButton-2.0.1.zip` from the [2.0.1 release](https://github.com/matti157/hp-dv5-osx-intel-wifi-airport-with-touch-button/releases/tag/v2.0.1) and unzip it.
 2. On the Mac, open Terminal in the unzipped folder and run the installer. It picks the build that matches your system:
    ```bash
    sh scripts/install.sh
