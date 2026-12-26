@@ -11,7 +11,7 @@ import hashlib, os, posixpath, re, sys, zipfile
 
 root, out = sys.argv[1], sys.argv[2]
 name = 'WiFiHpDV5Intel5XXXWithButton'
-version = '2.0.0'
+version = '2.0.1'  # release number; the kexts keep their own version
 top = name + '-' + version
 repo = 'https://github.com/matti157/hp-dv5-osx-intel-wifi-airport-with-touch-button'
 
@@ -66,7 +66,7 @@ with zipfile.ZipFile(archive, 'w', zipfile.ZIP_DEFLATED) as z:
             d = '/'.join(parts[:i]) + '/'
             if d not in dirs:
                 dirs.add(d)
-                info = zipfile.ZipInfo(d, (2026, 12, 22, 0, 0, 0))
+                info = zipfile.ZipInfo(d, (2026, 12, 26, 0, 0, 0))
                 info.create_system = 3
                 info.external_attr = (0o40755 << 16) | 0x10
                 z.writestr(info, b'')
@@ -74,7 +74,7 @@ with zipfile.ZipFile(archive, 'w', zipfile.ZIP_DEFLATED) as z:
             data = f.read()
         if path.endswith('.md'):
             data = relink(path, data.decode('utf-8')).encode('utf-8')
-        info = zipfile.ZipInfo(top + '/' + path, (2026, 12, 22, 0, 0, 0))
+        info = zipfile.ZipInfo(top + '/' + path, (2026, 12, 26, 0, 0, 0))
         info.create_system = 3
         mode = 0o755 if '/Contents/MacOS/' in path or path.endswith('.sh') else 0o644
         info.external_attr = (0o100000 | mode) << 16

@@ -2,9 +2,9 @@
 
 Test status is in the [README](README.md#compatibility).
 
-## Unreleased
+## 2.0.1 — 2026-12-26
 
-- Snow Leopard: `install.sh` and the manual steps now build the startup cache with `-local-root`. Without it the cache held every installed kext, about 47 MB instead of 10. The driver itself is unchanged.
+- Snow Leopard: `install.sh` and the manual steps now build the startup cache with `-local-root`. Without it the cache held every installed kext, about 47 MB instead of 10. The kexts are the same files as in 2.0.0 and still report version 2.0.0.
 
 ## 2.0.0 — 2026-12-22
 
